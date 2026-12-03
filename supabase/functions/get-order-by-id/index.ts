@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    // Fetch IMS shipment status if order is linked (ims_order_id or shipment_number)
+    // Read previously recorded shipment status from the ecommerce database.
     let shipment: Record<string, unknown> | null = null;
     const imsOrderId = ord.ims_order_id as string | null;
     const shipmentNumber = ord.shipment_number as string | null;

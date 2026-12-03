@@ -207,7 +207,7 @@ export interface OrderStatusHistoryEntry {
   created_at: string;
 }
 
-/** IMS shipment status (synced from ims_ops.live_shipments) */
+/** Shipment status stored in the ecommerce database. */
 export interface ShipmentStatus {
   source_shipment_id: string;
   order_id: string;
@@ -220,7 +220,7 @@ export interface ShipmentStatus {
   synced_at: string;
 }
 
-/** Customer-facing label for IMS shipment status */
+/** Customer-facing label for shipment status. */
 export const SHIPMENT_STATUS_LABELS: Record<ShipmentStatus["status"], string> = {
   preparing: "Packaging",
   in_transit: "In transit",
@@ -244,7 +244,7 @@ export interface GetOrderByIdResult {
   shipping_address: unknown;
   items: OrderItemDetail[];
   status_history?: OrderStatusHistoryEntry[];
-  /** IMS logistics status when order is linked (ims_order_id or shipment_number) */
+  /** Previously recorded shipment status when linked by order or tracking number. */
   shipment?: ShipmentStatus;
 }
 

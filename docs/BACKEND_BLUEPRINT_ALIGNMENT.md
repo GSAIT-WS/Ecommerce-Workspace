@@ -11,7 +11,7 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 | Auth | JWT (express middleware) | **Supabase Auth + JWT** (Edge Functions use service role or anon + RLS) |
 | API shape | REST `/api/auth`, `/api/orders`, etc. | **Edge Functions** e.g. `create-online-order`, `place-order` — same contracts where applicable |
 
-**Decision:** Keep Supabase/Edge Functions. Match **data model** and **API contracts** (request/response shapes) to the blueprint so the frontend and IMS can integrate without change.
+**Decision:** Keep Supabase/Edge Functions. Match **data model** and **API contracts** (request/response shapes) to the PURVITA frontend.
 
 ---
 
@@ -31,7 +31,7 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 
 1. **Stock**  
    Blueprint: *"Stock reserved at order creation"* and *"Atomic stock decrement"* using **products.stock_quantity**.  
-   No separate IMS inventory table in the blueprint; IMS and e‑commerce both update **products.stock_quantity**.  
+   The current ecommerce checkout reads inventory from `ecommerce.stock_levels`; this repository does not implement a local inventory reservation or decrement workflow.
    **Concurrency:** Use `SELECT ... FOR UPDATE` (or atomic `UPDATE ... WHERE stock_quantity >= qty RETURNING ...`) in the same transaction as order creation to avoid race conditions.
 
 2. **Order status**  
@@ -81,7 +81,7 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 | Flow | Tables / RPC | Edge Function | When to use |
 |------|----------------|---------------|-------------|
 | **Blueprint** | `public.users`, `public.cart_items`, `public.orders`, `public.order_items`, `public.products.stock_quantity`; RPC `public.place_order` | `place-order` | Default: user-scoped cart, JWT or `user_id` in body. |
-| **E-commerce (legacy)** | `ecommerce.cart`, `ecommerce.cart_items`, `ecommerce.online_orders`, `ecommerce.online_order_items`; RPC `ecommerce.create_online_order` | `create-online-order` | When you use cart-by-`cart_id` and optional coupons/IMS inventory. |
+| **E-commerce (legacy)** | `ecommerce.cart`, `ecommerce.cart_items`, `ecommerce.online_orders`, `ecommerce.online_order_items`; RPC `ecommerce.create_online_order` | `create-online-order` | When you use cart-by-`cart_id` and optional coupons. |
 
 Use **place-order** and the public schema for blueprint-aligned behavior. Use **create-online-order** when the app uses the ecommerce schema and cart IDs.
 

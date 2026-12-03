@@ -7,7 +7,7 @@
  *  - Jars: jowar / sesame / kurmura peanut chikki jars
  *
  * Descriptions are resolved from the product name (case-insensitive keyword
- * match) so new IMS-synced products automatically fall back to a neutral text.
+ * match) so products without a tailored description fall back to neutral text.
  */
 
 export const JOWAR_PEANUT_CHIKKI_DESCRIPTION =

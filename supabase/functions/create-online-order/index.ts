@@ -1,7 +1,7 @@
 /**
  * Edge Function: create-online-order
  * Creates an online order from cart: validates customer, cart, stock;
- * applies coupon; inserts order + items; deducts IMS inventory; clears cart.
+ * applies coupon; persists order + items; clears cart.
  * All persistence runs inside ecommerce.create_online_order RPC (single transaction).
  */
 

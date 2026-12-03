@@ -2,7 +2,7 @@
 
 ## 1. System Vision
 
-This backend follows the **IMS Backend Ultimate Architecture Plan**: a rule-driven, ERP-grade transactional system built on **Supabase Edge Functions**, a strict **Service Layer**, and modular separation of concerns. Edge functions act as thin API controllers — all business logic lives in the shared service layer.
+This backend uses **Supabase Edge Functions**, a shared service layer, and modular separation of concerns. Edge functions act as API controllers for authentication, request parsing, and responses.
 
 ### Architecture Flow
 
@@ -42,7 +42,6 @@ supabase/functions/
 │       ├── ordersReadService.ts   # Order read & cancel validators
 │       ├── paymentIntentService.ts# Payment intent param validators
 │       ├── paymentWebhookService.ts # Webhook payload validators
-│       └── imsService.ts            # IMS HTTP client (reserve/release)
 │
 ├── add-to-cart/                   # POST  — Add item to cart
 ├── update-cart-item/              # POST | PUT | PATCH — Update cart quantity
@@ -79,15 +78,9 @@ All address Edge Functions use **`createSupabaseServiceRoleClient().schema("ecom
 
 ---
 
-## 2.5 IMS Integration
+## 2.5 Inventory and shipment data
 
-PURVITA coordinates inventory with an external **IMS (Inventory Management System)** via HTTP:
-
-- **place-order** — Calls IMS reserve API *before* creating the order. If IMS fails, no order is created.
-- **cancel-order** — Calls IMS release API after cancelling.
-- **payment-webhook** — On payment failure, calls IMS release API.
-
-See [docs/IMS_INTEGRATION.md](../../docs/IMS_INTEGRATION.md) for full details.
+The Edge Functions do not call an external inventory or shipment service. Checkout, cancellation, and payment status changes use the existing ecommerce database RPCs. Order detail can display shipment status already stored in `ecommerce.shipment_status`; this repository does not implement a shipment update or synchronization worker.
 
 ---
 
