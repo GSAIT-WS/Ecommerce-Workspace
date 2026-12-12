@@ -33,7 +33,7 @@ const MSG_NO_USER_EMAIL = "No account found with this email.";
 const MSG_NO_USER_PHONE = "No account found with this number.";
 
 const FEATURES = [
-  { icon: Zap, text: "Delivered in 24 Hours", color: "text-brand-gold" },
+  { icon: Zap, text: "Delivered in 2-3 Days", color: "text-brand-gold" },
   { icon: Star, text: "Curated by Nutritionists", color: "text-brand-gold" },
 ];
 

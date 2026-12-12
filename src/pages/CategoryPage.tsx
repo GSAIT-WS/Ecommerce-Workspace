@@ -21,7 +21,7 @@ import { useProducts } from "@/hooks/useProducts";
 const categoryData: Record<string, { title: string; subtitle: string }> = {
   "protein-bars": {
     title: "Protein Bars",
-    subtitle: "Power-packed nutrition bars with 20g+ protein for your active lifestyle",
+    subtitle: "Snack bars for your active lifestyle",
   },
   "multigrain": {
     title: "Multigrain Snacks",
