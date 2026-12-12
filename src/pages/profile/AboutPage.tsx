@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, Heart, Leaf, Award, Users } from "lucide-react";
+import { ArrowLeft, Heart, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -14,18 +14,6 @@ const AboutPage = () => {
       title: "Health First",
       description:
         "Every product is crafted with your health as our top priority. No compromises.",
-    },
-    {
-      icon: Leaf,
-      title: "Natural Ingredients",
-      description:
-        "We source the finest natural ingredients from certified organic farms across India.",
-    },
-    {
-      icon: Award,
-      title: "Quality Certified",
-      description:
-        "All products are FSSAI certified and undergo rigorous quality testing.",
     },
     {
       icon: Users,
@@ -126,7 +114,6 @@ const AboutPage = () => {
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>📧 admin@purvita.in</p>
               <p>📞 1800-XXX-XXXX (Toll Free)</p>
-              <p>📍 Bengaluru, Karnataka, India</p>
             </div>
           </div>
         </motion.div>

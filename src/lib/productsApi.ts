@@ -31,6 +31,8 @@ export interface ApiProduct {
 /** Frontend Product shape (compatible with ProductCard, etc.) */
 export interface Product {
   id: string;
+  /** product_external_id: used to match per-SKU label data. */
+  sku?: string;
   name: string;
   tag: string;
   price: number;
@@ -47,13 +49,36 @@ export interface Product {
   packType?: string;
 }
 
+/**
+ * Tags never shown on the storefront (FSSAI Advertising & Claims compliance).
+ * The nutrition / health claims below may only be re-enabled once they are
+ * backed by lab reports.
+ */
+const REMOVED_PRODUCT_TAG_PATTERNS = [
+  /\bvegan\b/i,
+  /\bno added sugars?\b/i,
+  /\bno sugar added\b/i,
+  /\bsugar[\s-]*free\b/i,
+  /\bhigh[\s-]*protein\b/i,
+  /\blow[\s-]*sugar\b/i,
+  /\brich in (fib(re|er)|iron)\b/i,
+  /\bgluten[\s-]*free\b/i,
+];
+
 export function mapApiProductToProduct(row: ApiProduct): Product {
-  const tag = Array.isArray(row.tags) && row.tags.length > 0 ? row.tags[0] : "Product";
+  const productTags = (Array.isArray(row.tags) ? row.tags : []).filter(
+    (tag): tag is string =>
+      typeof tag === "string" &&
+      tag.trim().length > 0 &&
+      !REMOVED_PRODUCT_TAG_PATTERNS.some((pattern) => pattern.test(tag))
+  );
+  const tag = productTags.length > 0 ? productTags[0] : "Product";
   const galleryImages = Array.isArray(row.gallery_urls)
     ? row.gallery_urls.filter((u): u is string => typeof u === "string" && u.length > 0)
     : [];
   return {
     id: row.id,
+    sku: row.product_external_id ?? undefined,
     name: formatProductName(row.name),
     tag,
     price: row.price,

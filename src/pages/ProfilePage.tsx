@@ -299,7 +299,9 @@ const ProfilePage = () => {
               subtitle={
                 activePreferences.length > 0
                   ? activePreferences.map((p) => p.label).join(", ")
-                  : "Set your dietary preferences"
+                  : healthPreferences.length > 0
+                    ? "Set your dietary preferences"
+                    : "Updated soon"
               }
               href="/profile/preferences"
             />

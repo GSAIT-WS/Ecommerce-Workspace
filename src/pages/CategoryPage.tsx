@@ -25,11 +25,11 @@ const categoryData: Record<string, { title: string; subtitle: string }> = {
   },
   "multigrain": {
     title: "Multigrain Snacks",
-    subtitle: "Wholesome snacks made with 7+ ancient grains for guilt-free munching",
+    subtitle: "Wholesome snacks made with 7+ ancient grains",
   },
   "healthy-foods": {
     title: "Healthy Foods",
-    subtitle: "Nutrient-rich superfoods sourced from Indian farms",
+    subtitle: "Snacks made with grains, seeds and nuts",
   },
 };
 

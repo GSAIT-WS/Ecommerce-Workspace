@@ -13,7 +13,6 @@ import categoryMultigrainImg from "@/assets/category-multigrain.jpg";
 import categoryHealthyImg from "@/assets/category-healthy-foods.jpg";
 // Trending images
 import trendingMilletImg from "@/assets/trending-millet.jpg";
-import trendingSugarfreeImg from "@/assets/trending-sugarfree.jpg";
 import trendingBreakfastImg from "@/assets/trending-breakfast.jpg";
 import trendingRagiImg from "@/assets/trending-ragi.jpg";
 
@@ -29,18 +28,12 @@ const categories = [
 ];
 
 const healthKeywords = [
-  { label: "High Protein", filter: "high-protein" },
-  { label: "Sugar Free", filter: "sugar-free" },
   { label: "Multigrain", filter: "multigrain" },
-  { label: "Gluten Free", filter: "gluten-free" },
-  { label: "No Preservatives", filter: "natural" },
-  { label: "Vegan", filter: "vegan" },
 ];
 
 const trendingSearches = [
   { name: "Millet snacks", query: "millet", image: trendingMilletImg },
   { name: "Protein bars", query: "protein", image: categoryProteinImg },
-  { name: "Sugar free", query: "sugar free", image: trendingSugarfreeImg },
   { name: "Healthy breakfast", query: "breakfast", image: trendingBreakfastImg },
   { name: "Ragi cookies", query: "ragi", image: trendingRagiImg },
 ];

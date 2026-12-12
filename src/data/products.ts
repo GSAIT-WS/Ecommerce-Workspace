@@ -13,7 +13,6 @@ export const searchKeywords: Record<string, string[]> = {
   multigrain: ["multigrain", "multi", "grain", "millet", "ragi", "jowar", "bajra"],
   healthy: ["healthy", "health", "natural", "organic", "nuts", "seeds", "trail"],
   "sugar-free": ["sugar", "sugarfree", "no sugar", "low sugar", "diabetic"],
-  vegan: ["vegan", "plant", "dairy-free"],
   "gluten-free": ["gluten", "celiac"],
   breakfast: ["breakfast", "morning", "oats"],
   snacks: ["snack", "crunch", "bite", "puff"],

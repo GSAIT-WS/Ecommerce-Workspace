@@ -23,18 +23,12 @@ const priceRanges = [
   { id: "above-500", label: "Above ₹500" },
 ];
 
+// Nutrition / health claim filters (High Protein, Low Sugar, High Fiber,
+// Gluten-Free) and the Diet Type filters (Keto Friendly, Diabetic Friendly)
+// were removed for FSSAI Advertising & Claims compliance; add them back only
+// once the claims are backed by lab reports.
 const nutritionFilters = [
-  { id: "high-protein", label: "High Protein" },
-  { id: "low-sugar", label: "Low Sugar" },
   { id: "multigrain", label: "Multigrain" },
-  { id: "high-fiber", label: "High Fiber" },
-];
-
-const dietFilters = [
-  { id: "vegan", label: "Vegan" },
-  { id: "gluten-free", label: "Gluten-Free" },
-  { id: "keto", label: "Keto Friendly" },
-  { id: "diabetic", label: "Diabetic Friendly" },
 ];
 
 const ratingFilters = [
@@ -101,26 +95,6 @@ const ProductFilters = ({ isOpen, onClose }: ProductFiltersProps) => {
             </h4>
             <div className="space-y-2">
               {nutritionFilters.map((filter) => (
-                <div key={filter.id} className="flex items-center space-x-2">
-                  <Checkbox id={filter.id} />
-                  <Label
-                    htmlFor={filter.id}
-                    className="font-body text-sm text-foreground cursor-pointer"
-                  >
-                    {filter.label}
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Diet Type */}
-          <div className="space-y-3">
-            <h4 className="font-body text-sm font-semibold text-foreground">
-              Diet Type
-            </h4>
-            <div className="space-y-2">
-              {dietFilters.map((filter) => (
                 <div key={filter.id} className="flex items-center space-x-2">
                   <Checkbox id={filter.id} />
                   <Label

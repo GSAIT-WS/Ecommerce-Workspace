@@ -14,11 +14,7 @@ import { buildProductSections } from "@/lib/productSections";
 
 const filterTags = [
   { label: "All", value: "all" },
-  { label: "High Protein", value: "high-protein" },
   { label: "Multigrain", value: "multigrain" },
-  { label: "Sugar Free", value: "sugar-free" },
-  { label: "Gluten Free", value: "gluten-free" },
-  { label: "Vegan", value: "vegan" },
 ];
 
 const sortOptions = [

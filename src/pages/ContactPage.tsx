@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Mail, Phone, MapPin, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -89,7 +89,6 @@ const ContactPage = ({ embedded = false }: { embedded?: boolean }) => {
                 {[
                   { icon: Mail, label: "Email", value: "admin@purvita.in" },
                   { icon: Phone, label: "Phone", value: "7842245679" },
-                  { icon: MapPin, label: "Address", value: "123, HSR Layout, Bangalore, Karnataka 560102" },
                 ].map((item) => (
                   <div key={item.label} className="flex items-start gap-4">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">

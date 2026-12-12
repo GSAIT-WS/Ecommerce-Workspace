@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft, Truck, MapPin, Clock } from "lucide-react";
+import { ArrowLeft, MapPin, Clock } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FREE_SHIPPING_THRESHOLD, STANDARD_DELIVERY_FEE } from "@/lib/shipping";
@@ -28,9 +28,8 @@ const ShippingInfoPage = () => {
             </p>
           </section>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2">
             {[
-              { icon: Truck, title: "Fast Delivery", desc: "2-3 business days for metro cities" },
               { icon: MapPin, title: "Pan-India", desc: "We ship across India" },
               { icon: Clock, title: "On-Time", desc: "Track your order in real-time" },
             ].map((item) => (
