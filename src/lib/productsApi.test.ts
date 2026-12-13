@@ -55,6 +55,12 @@ describe("mapApiProductToProduct", () => {
     }
   });
 
+  it("never derives nutrition values (e.g. protein / calories) from other fields", () => {
+    const product = mapApiProductToProduct({ ...baseRow, weight_grams: 120 });
+    expect(product).not.toHaveProperty("protein");
+    expect(product).not.toHaveProperty("calories");
+  });
+
   it("keeps neutral tags", () => {
     expect(mapApiProductToProduct({ ...baseRow, tags: ["Multigrain"] }).tag).toBe("Multigrain");
     expect(mapApiProductToProduct({ ...baseRow, tags: ["Protein Bars"] }).tag).toBe("Protein Bars");

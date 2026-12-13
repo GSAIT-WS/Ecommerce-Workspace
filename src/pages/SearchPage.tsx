@@ -55,9 +55,7 @@ const SearchPage = ({ embedded = false }: { embedded?: boolean }) => {
 
     if (activeFilter !== "all") {
       products = products.filter((product) => {
-        const tagMatch = product.tag.toLowerCase().includes(activeFilter.replace("-", " "));
-        const dietMatch = product.dietType?.toLowerCase().includes(activeFilter.replace("-", " "));
-        return tagMatch || dietMatch;
+        return product.tag.toLowerCase().includes(activeFilter.replace("-", " "));
       });
     }
 

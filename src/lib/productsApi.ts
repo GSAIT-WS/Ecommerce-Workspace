@@ -43,10 +43,6 @@ export interface Product {
   category: string;
   isActive: boolean;
   isInDeletionPeriod: boolean;
-  protein?: string;
-  calories?: number;
-  dietType?: string;
-  packType?: string;
 }
 
 /**
@@ -89,10 +85,6 @@ export function mapApiProductToProduct(row: ApiProduct): Product {
     category: row.category_slug || "",
     isActive: row.is_active,
     isInDeletionPeriod: row.is_in_deletion_period,
-    protein: row.weight_grams != null ? `${Math.round(row.weight_grams / 10)}g` : undefined,
-    calories: row.weight_grams ?? undefined,
-    dietType: tag,
-    packType: "Single",
   };
 }
 

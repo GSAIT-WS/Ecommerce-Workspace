@@ -122,7 +122,7 @@ Rules referred to:
 
 | # | Issue | Where | Rule | Fix |
 |---|-------|-------|------|-----|
-| C1 | **Invented nutrition values shown to shoppers.** Category list view shows "Protein: Xg" (= pack weight ÷ 10) and "Calories: N kcal" (= pack weight in grams); defaults are "12g" / "180 kcal". | `src/lib/productsApi.ts:92-93`, `src/components/ProductListCard.tsx:31-32, 99-104` | L&D 2020, A&C 2018 (misleading) | Remove the Protein/Calories cells now; later show real values from the label data only. |
+| C1 ✅ | ~~**Invented nutrition values shown to shoppers.**~~ **Done:** the "Protein" / "Calories" cells, their "12g" / "180 kcal" defaults and the weight-based calculation have been removed; a test stops them coming back. | `src/lib/productsApi.ts`, `src/components/ProductListCard.tsx` | L&D 2020, A&C 2018 | Later: show real values from the label data only. |
 | C2 | **No mandatory label information on any product page.** Ingredients (descending order), nutrition table (per 100 g + per serve, %RDA), veg/non-veg symbol, allergen declaration (peanut is a listed allergen; declare sesame if the label does), net quantity, storage/best-before instructions, manufacturer/marketer name + full address + FSSAI licence no.: none are shown since the regulatory section was removed. | Product page | L&D 2020 (e-commerce), Legal Metrology | Fill `src/data/productRegulatoryInfo.ts` from the approved labels and show it again on the product page (section or tab). |
 | C3 | **Label photos missing.** No back/side label images, so shoppers can't read the pack either. | `labelImages` in `src/data/productRegulatoryInfo.ts` | L&D 2020 (e-commerce) *(verify image requirement)* | Upload front/back/side photos per SKU; the gallery already supports them. |
 | C4 | **No seller identity or grievance contact anywhere.** No legal entity name, registered address, FSSAI licence no., customer-care details or grievance officer. The company address was also removed from the Contact page on request. | Footer, Contact page | Consumer Protection (E-Commerce) Rules 2020, Legal Metrology, FSSAI e-commerce guidance | Add a neutral "Legal / Regulatory" block (footer or Contact page): legal name, registered address, FSSAI licence no., customer care, grievance officer name/contact. **Revisit the "remove address" decision; the rules expect it.** |
@@ -161,7 +161,7 @@ Rules referred to:
 - Per-SKU label data structure ready (`src/data/productRegulatoryInfo.ts`).
 
 ## Suggested order
-1. **C1** (invented nutrition values): quick code fix, highest risk.
+1. ~~**C1** (invented nutrition values)~~ ✅ done.
 2. **C5, H1**: offer banners and "protein" positioning (visible on the homepage and every product page).
 3. **C2, C3, H7, M5**: collect approved labels and photos per SKU, fill the data file, show the info on the product page.
 4. **C4**: legal/regulatory block in the footer or Contact page.
