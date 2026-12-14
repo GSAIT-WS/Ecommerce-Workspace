@@ -14,10 +14,6 @@ interface ProductListCardProps {
   originalPrice?: number;
   rating: number;
   image: string;
-  protein?: string;
-  calories?: number | string;
-  dietType?: string;
-  packType?: string;
 }
 
 const ProductListCard = ({
@@ -28,10 +24,6 @@ const ProductListCard = ({
   originalPrice,
   rating,
   image,
-  protein = "12g",
-  calories = 180,
-  dietType = "Vegetarian",
-  packType = "Single",
 }: ProductListCardProps) => {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
@@ -94,21 +86,8 @@ const ProductListCard = ({
             </span>
           </div>
 
-          {/* Nutrition Info Grid */}
-          <div className="mb-3 grid grid-cols-2 gap-x-4 gap-y-1 md:grid-cols-4">
-            <div className="font-body text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Protein:</span> {protein}
-            </div>
-            <div className="font-body text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Calories:</span> {typeof calories === 'number' ? `${calories} kcal` : calories}
-            </div>
-            <div className="font-body text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Diet:</span> {dietType}
-            </div>
-            <div className="font-body text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Pack:</span> {packType}
-            </div>
-          </div>
+          {/* Product facts (nutrition, diet, pack size ...) must only come from
+              real product / label data, never hardcoded or estimated. */}
         </div>
 
         {/* Price & Action */}

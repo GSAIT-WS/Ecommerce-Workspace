@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ShoppingCart, Trash2, Plus, Minus, ArrowLeft, Leaf, IndianRupee, Shield, Factory } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, ArrowLeft, IndianRupee, Shield, Factory } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Navbar from "@/components/Navbar";
@@ -11,7 +11,6 @@ import { getAmountLeftForFreeShipping } from "@/lib/shipping";
 import { formatProductName } from "@/lib/productName";
 
 const trustBadges = [
-  { icon: Leaf, label: "100% Natural" },
   { icon: Factory, label: "Multigrain" },
   { icon: IndianRupee, label: "Made in India" },
   { icon: Shield, label: "Secure Payments" },

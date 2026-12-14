@@ -417,7 +417,7 @@ const PaymentPage = () => {
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <ShieldCheck className="h-4 w-4" />
-                  <span className="font-body text-xs">100% Secure Payment</span>
+                  <span className="font-body text-xs">Secure Payment</span>
                 </div>
               </div>
 

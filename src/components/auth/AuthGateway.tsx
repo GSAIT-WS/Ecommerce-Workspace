@@ -1,7 +1,7 @@
 import { useState, useRef, KeyboardEvent } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Loader2, ArrowLeft, Smartphone, UserX, Leaf, Zap, Star, ShieldCheck, Home, FlaskConical, Eye, EyeOff } from "lucide-react";
+import { Mail, Loader2, ArrowLeft, Smartphone, UserX, Zap, Star, Home, FlaskConical, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,10 +33,8 @@ const MSG_NO_USER_EMAIL = "No account found with this email.";
 const MSG_NO_USER_PHONE = "No account found with this number.";
 
 const FEATURES = [
-  { icon: Leaf, text: "100% Natural Ingredients", color: "text-brand-green" },
-  { icon: Zap, text: "Delivered in 24 Hours", color: "text-brand-gold" },
+  { icon: Zap, text: "Delivered in 2-3 Days", color: "text-brand-gold" },
   { icon: Star, text: "Curated by Nutritionists", color: "text-brand-gold" },
-  { icon: ShieldCheck, text: "Safe & Quality Assured", color: "text-brand-green" },
 ];
 
 async function rpcEmailRegistered(email: string): Promise<{ ok: true; registered: boolean } | { ok: false }> {

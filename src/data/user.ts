@@ -43,15 +43,6 @@ export interface RecentlyViewedProduct {
   originalPrice: number;
 }
 
-export interface RatedProduct {
-  id: string;
-  name: string;
-  image: string;
-  rating: number;
-  review?: string;
-  date: string;
-}
-
 export interface NotificationSettings {
   orderUpdates: boolean;
   offersPromotions: boolean;
@@ -68,16 +59,10 @@ export const userProfile: UserProfile = {
   joinedDate: "March 2024",
 };
 
-export const healthPreferences: HealthPreference[] = [
-  { id: "1", label: "High Protein", enabled: true, icon: "💪" },
-  { id: "2", label: "Low Sugar", enabled: true, icon: "🍬" },
-  { id: "3", label: "Gluten Free", enabled: false, icon: "🌾" },
-  { id: "4", label: "Vegan", enabled: false, icon: "🌱" },
-  { id: "5", label: "Keto Friendly", enabled: true, icon: "🥑" },
-  { id: "6", label: "No Preservatives", enabled: true, icon: "✨" },
-  { id: "7", label: "Organic", enabled: false, icon: "🍃" },
-  { id: "8", label: "Diabetic Friendly", enabled: false, icon: "💉" },
-];
+// Dietary preference toggles (High Protein, Low Sugar, Gluten Free, Keto
+// Friendly, No Preservatives, Organic, Diabetic Friendly) were removed for FSSAI
+// Advertising & Claims compliance: they implied products meet those claims.
+export const healthPreferences: HealthPreference[] = [];
 
 export const savedAddresses: SavedAddress[] = [
   {
@@ -124,25 +109,6 @@ export const paymentMethods: PaymentMethod[] = [
   },
 ];
 
-export const ratedProducts: RatedProduct[] = [
-  {
-    id: "1",
-    name: "Shilajit Energy Bar",
-    image: PRODUCT_IMAGE_PLACEHOLDER,
-    rating: 5,
-    review: "Amazing taste and energy boost!",
-    date: "2 weeks ago",
-  },
-  {
-    id: "2",
-    name: "Millet Crunch Bar",
-    image: PRODUCT_IMAGE_PLACEHOLDER,
-    rating: 4,
-    review: "Good healthy snack option",
-    date: "1 month ago",
-  },
-];
-
 export const recentlyViewed: RecentlyViewedProduct[] = [
   {
     id: "4",
@@ -171,9 +137,5 @@ export const faqs = [
   {
     question: "How can I change my delivery address?",
     answer: "You can update your delivery address before the order is shipped. Go to Profile > Addresses to manage your saved locations.",
-  },
-  {
-    question: "Are your products certified?",
-    answer: "Yes, all our products are FSSAI certified and undergo strict quality checks. We source ingredients from certified organic farms.",
   },
 ];

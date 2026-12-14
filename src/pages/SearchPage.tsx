@@ -14,11 +14,7 @@ import { buildProductSections } from "@/lib/productSections";
 
 const filterTags = [
   { label: "All", value: "all" },
-  { label: "High Protein", value: "high-protein" },
   { label: "Multigrain", value: "multigrain" },
-  { label: "Sugar Free", value: "sugar-free" },
-  { label: "Gluten Free", value: "gluten-free" },
-  { label: "Vegan", value: "vegan" },
 ];
 
 const sortOptions = [
@@ -59,9 +55,7 @@ const SearchPage = ({ embedded = false }: { embedded?: boolean }) => {
 
     if (activeFilter !== "all") {
       products = products.filter((product) => {
-        const tagMatch = product.tag.toLowerCase().includes(activeFilter.replace("-", " "));
-        const dietMatch = product.dietType?.toLowerCase().includes(activeFilter.replace("-", " "));
-        return tagMatch || dietMatch;
+        return product.tag.toLowerCase().includes(activeFilter.replace("-", " "));
       });
     }
 

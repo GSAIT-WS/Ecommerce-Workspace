@@ -1,7 +1,7 @@
 import breakfastImage from "@/assets/trending-breakfast.jpg";
 import milletImage from "@/assets/trending-millet.jpg";
 import ragiImage from "@/assets/trending-ragi.jpg";
-import sugarfreeImage from "@/assets/trending-sugarfree.jpg";
+import cookiesImage from "@/assets/trending-sugarfree.jpg";
 
 export type OrderStatus = "Processing" | "Packed" | "Shipped" | "Delivered";
 export type PaymentStatus = "Paid" | "Pending" | "Refunded";
@@ -40,7 +40,7 @@ export const adminProducts: AdminProduct[] = [
   { id: "PRD-101", name: "Almond Millet Muesli", category: "Breakfast", price: 349, stock: 24, image: breakfastImage },
   { id: "PRD-102", name: "Classic Millet Crunch", category: "Millet Snacks", price: 199, stock: 8, image: milletImage },
   { id: "PRD-103", name: "Ragi Energy Bites", category: "Protein Snacks", price: 249, stock: 5, image: ragiImage },
-  { id: "PRD-104", name: "No Added Sugar Cookies", category: "Healthy Foods", price: 229, stock: 42, image: sugarfreeImage },
+  { id: "PRD-104", name: "Multigrain Cookies", category: "Healthy Foods", price: 229, stock: 42, image: cookiesImage },
   { id: "PRD-105", name: "Roasted Seed Mix", category: "Healthy Foods", price: 179, stock: 16, image: milletImage },
   { id: "PRD-106", name: "Cocoa Oat Bar Pack", category: "Protein Snacks", price: 299, stock: 3, image: ragiImage },
 ];
@@ -49,7 +49,7 @@ export const adminOrders: AdminOrder[] = [
   { id: "PV-26018", date: "Oct 22, 2026", customer: "Aarav Mehta", email: "aarav.demo@example.com", items: "Almond Millet Muesli × 2", total: 698, paymentStatus: "Paid", status: "Processing", tracking: "Tracking will be available once this order ships." },
   { id: "PV-26017", date: "Oct 22, 2026", customer: "Diya Kapoor", email: "diya.demo@example.com", items: "Ragi Energy Bites × 1, Seed Mix × 1", total: 428, paymentStatus: "Paid", status: "Packed", tracking: "Tracking will be available once this order ships." },
   { id: "PV-26016", date: "Oct 21, 2026", customer: "Kabir Shah", email: "kabir.demo@example.com", items: "Classic Millet Crunch × 3", total: 597, paymentStatus: "Paid", status: "Shipped", tracking: "Demo carrier · Sample tracking ID PVTRK26016" },
-  { id: "PV-26015", date: "Oct 20, 2026", customer: "Mira Nair", email: "mira.demo@example.com", items: "No Added Sugar Cookies × 2", total: 458, paymentStatus: "Pending", status: "Processing", tracking: "Tracking will be available once this order ships." },
+  { id: "PV-26015", date: "Oct 20, 2026", customer: "Mira Nair", email: "mira.demo@example.com", items: "Multigrain Cookies × 2", total: 458, paymentStatus: "Pending", status: "Processing", tracking: "Tracking will be available once this order ships." },
   { id: "PV-26014", date: "Oct 19, 2026", customer: "Ishaan Rao", email: "ishaan.demo@example.com", items: "Cocoa Oat Bar Pack × 2", total: 598, paymentStatus: "Paid", status: "Delivered", tracking: "Demo delivery completed Oct 21, 2026." },
   { id: "PV-26013", date: "Oct 18, 2026", customer: "Anaya Bose", email: "anaya.demo@example.com", items: "Almond Millet Muesli × 1", total: 349, paymentStatus: "Paid", status: "Delivered", tracking: "Demo delivery completed Oct 20, 2026." },
 ];

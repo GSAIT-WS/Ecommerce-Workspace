@@ -50,6 +50,12 @@ const PreferencesPage = () => {
             </div>
           </div>
 
+          {preferences.length === 0 ? (
+            <div className="rounded-xl bg-card p-6 text-center shadow-sm">
+              <p className="font-medium text-foreground">Updated soon</p>
+            </div>
+          ) : (
+          <>
           {/* Preferences Grid */}
           <div className="rounded-xl bg-card p-4 shadow-sm">
             <div className="grid grid-cols-2 gap-3">
@@ -93,6 +99,8 @@ const PreferencesPage = () => {
               Save Preferences
             </Button>
           </div>
+          </>
+          )}
         </motion.div>
       </main>
 

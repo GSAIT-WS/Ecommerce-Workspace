@@ -73,7 +73,7 @@ const PrivacyPage = () => {
                 We implement industry-standard security measures to protect your
                 data. All payment information is encrypted and processed through
                 secure payment gateways. However, no method of transmission is
-                100% secure.
+                completely secure.
               </p>
             </section>
 
@@ -107,8 +107,7 @@ const PrivacyPage = () => {
               <h2 className="mb-2 font-semibold">Contact Us</h2>
               <p className="text-sm text-muted-foreground">
                 For privacy-related questions or concerns, please contact our
-                Data Protection Officer at admin@purvita.in or write to us at
-                our registered office address.
+                Data Protection Officer at admin@purvita.in.
               </p>
             </section>
           </div>

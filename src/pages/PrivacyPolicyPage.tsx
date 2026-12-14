@@ -53,7 +53,7 @@ const PrivacyPolicyPage = () => {
               <div>
                 <h3 className="mb-2 font-semibold text-foreground">Data Security</h3>
                 <p>
-                  We implement industry-standard security measures to protect your data. However, no method of transmission over the internet is 100% secure.
+                  We implement industry-standard security measures to protect your data. However, no method of transmission over the internet is completely secure.
                 </p>
               </div>
 
