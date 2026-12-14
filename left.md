@@ -167,3 +167,38 @@ Rules referred to:
 4. **C4**: legal/regulatory block in the footer or Contact page.
 5. **H2–H6**: copy pass for healthy / traditional / fresh / nutritious / energy.
 6. **M1–M8**: clean-up.
+
+---
+
+## Jars and combos: pending before they can go on sale (review 14 Dec 2026)
+
+**Status:** jars and combos are marked **"Coming soon"**:
+- On the home page and shop sections, their cards show a "Coming soon" label instead of a photo.
+- Add to cart and checkout are blocked.
+- Their product pages stay reachable, but the **Nutrition** and **Ingredients** tabs show "Coming soon" instead of label data (`src/pages/ProductDetailPage.tsx`, `infoComingSoon`).
+
+To launch a section, set `comingSoon: false` for it in `src/lib/productSections.ts` once the items below are done.
+
+### Findings (live product data, read-only check)
+- The live database has **no `packaging_details`** for any product. Migrations `0028`–`0030` are **not applied**, and the deployed `list-products` function doesn't return label data. All label info therefore comes from `src/data/purvitaPackagingDetails.ts`, which matches products **by flavour word** in the name or SKU.
+- **Jars** (Jowar PJS-500, Kurmura KPJ, Sesame SPJ-989, ₹500 each) were matched to the **single chikki** label:
+  - ❌ **Wrong:** Net Weight 20 g (Kurmura jar: 15 g) and MRP ₹10/- on a ₹500 jar.
+  - ⚠️ **Not verified against a jar label:**
+    - ingredients, nutrition per 100 g, allergens and "Vegetarian" (correct only if the jar holds the same chikkis)
+    - best before 4 months and storage
+    - "50 pieces"
+- **Combos** (Discovery PDP-189 ₹60 / 6 pcs, Variety PVP-120 ₹120 / 12 pcs, Family & Sharing FSP-300 ₹300 / 30 pcs):
+  - ❌ **Missing:** no ingredients, allergen line, veg symbol, net weight, best before or MRP.
+  - ✅ Piece counts and prices agree (₹10/piece, equal numbers of each flavour).
+
+### To do
+- [ ] **Jars:** get the jar label, at least net weight, MRP, best before and storage. Confirm the contents are the same chikkis (so ingredients and nutrition per 100 g carry over) and that it holds 50 pieces.
+- [ ] **Jars:** add jar-specific pack details (separate entries in `purvitaPackagingDetails.ts`, or `packaging_details` in the DB) so jars stop falling back to the single-chikki data.
+- [ ] **Combos:** confirm box net weight, MRP, best before and whether the box has its own label.
+- [ ] **Combos:** show each included chikki's ingredients and nutrition, plus a combined allergen line ("Contains Peanuts and Sesame", since every combo includes Sesame chikki) and the veg symbol.
+- [ ] **Copy:** jar descriptions in `src/data/productDescriptions.ts` use "nutritious sesame seeds" (Sesame jar) and "wholesome jowar millet" (Jowar jar). Reword (see H5).
+- [ ] **All products:** the shared highlights "Made from natural ingredients" / "Made with Ancient Indian Grains" (`ProductDetailPage.tsx`, `productDetails.default`). Sesame chikki contains Isomalt (E953) and all chikkis contain antioxidant E300, so confirm "Made from natural ingredients" is acceptable.
+- [ ] **Backend:** apply migrations `0028`–`0030` and redeploy `list-products` / `get-product-by-id` so label data can be served from the DB. **Before applying `0029`:** its `WHERE` clause also matches the **jars** (it sets weight 20 g and the single-chikki description on them). Exclude jars first, as `0030` does.
+- [ ] **Sesame chikki:** add the polyol warning required for Isomalt (e.g. "Polyols may have laxative effects") if it is on the printed pack.
+- [ ] **Sesame chikki:** confirm the sodium %RDA from the pack (currently blank; the per-serve calculation gives 1.9%).
+- [ ] **Kurmura chikki:** saturated + unsaturated fat (3.01 + 12.87 = 15.88 g) does not equal total fat (24.51 g) on the label. Check with the label designer.
