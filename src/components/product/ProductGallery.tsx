@@ -40,6 +40,7 @@ const ProductGallery = ({ images, productName, dimmed = false, overlay }: Produc
             key={current.url}
             src={current.url}
             alt={current.alt}
+            style={current.position ? { objectPosition: current.position } : undefined}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -113,6 +114,7 @@ const ProductGallery = ({ images, productName, dimmed = false, overlay }: Produc
                 <img
                   src={image.url}
                   alt=""
+                  style={image.position ? { objectPosition: image.position } : undefined}
                   className={cn("h-full w-full", image.isLabel ? "object-contain" : "object-cover")}
                 />
               </span>

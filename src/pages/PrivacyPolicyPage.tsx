@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const PrivacyPolicyPage = () => {
   return (
@@ -67,8 +68,9 @@ const PrivacyPolicyPage = () => {
               <div>
                 <h3 className="mb-2 font-semibold text-foreground">Your Rights</h3>
                 <p>
-                  You have the right to access, update, or delete your personal information. Contact us at admin@purvita.in for requests.
+                  You have the right to access, update, or delete your personal information. Contact us at admin@purvita.in for requests, or write to us at:
                 </p>
+                <CompanyAddress className="mt-2" nameClassName="text-foreground" />
               </div>
 
               <div>

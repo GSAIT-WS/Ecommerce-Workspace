@@ -8,12 +8,14 @@ import { recentlyViewed } from "@/data/user";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import { formatProductName } from "@/lib/productName";
+import { isComingSoonProduct } from "@/lib/productSections";
 
 const RecentlyViewedPage = () => {
   const navigate = useNavigate();
   const { addToCart } = useCart();
 
   const handleAddToCart = (product: typeof recentlyViewed[0]) => {
+    if (isComingSoonProduct(product.name)) return;
     addToCart({
       id: product.id,
       name: product.name,
@@ -86,9 +88,10 @@ const RecentlyViewedPage = () => {
                       size="sm"
                       className="mt-3 w-full"
                       onClick={() => handleAddToCart(product)}
+                      disabled={isComingSoonProduct(product.name)}
                     >
                       <ShoppingCart className="mr-2 h-4 w-4" />
-                      Add to Cart
+                      {isComingSoonProduct(product.name) ? "Coming soon" : "Add to Cart"}
                     </Button>
                   </div>
                 </motion.div>

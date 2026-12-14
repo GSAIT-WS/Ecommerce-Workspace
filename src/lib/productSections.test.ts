@@ -5,6 +5,7 @@ import {
   buildProductSections,
   dedupeProducts,
   getProductSectionId,
+  isComingSoonProduct,
 } from "./productSections";
 
 let nextId = 0;
@@ -111,5 +112,32 @@ describe("buildProductSections", () => {
 
     expect(sections).toHaveLength(1);
     expect(sections[0].id).toBe("jars");
+  });
+});
+
+describe("coming soon sections", () => {
+  it("marks combos and jars as coming soon, but not single pieces", () => {
+    const sections = buildProductSections([
+      makeProduct("Jowar peanut chikki"),
+      makeProduct("PURVITA Discovery pack"),
+      makeProduct("Jowar peanut jar"),
+    ]);
+
+    expect(Object.fromEntries(sections.map((s) => [s.id, s.comingSoon]))).toEqual({
+      singles: false,
+      combos: true,
+      jars: true,
+    });
+  });
+});
+
+describe("isComingSoonProduct", () => {
+  it("blocks jars and combos but not single pieces", () => {
+    expect(isComingSoonProduct("Jowar peanut chikki")).toBe(false);
+    expect(isComingSoonProduct("Sesame Peanut Chikki")).toBe(false);
+    expect(isComingSoonProduct("Kurmura peanut jar")).toBe(true);
+    expect(isComingSoonProduct("PURVITA Discovery pack")).toBe(true);
+    expect(isComingSoonProduct("PURVITA Family and sharing pack")).toBe(true);
+    expect(isComingSoonProduct(undefined)).toBe(false);
   });
 });

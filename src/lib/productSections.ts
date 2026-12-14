@@ -15,6 +15,8 @@ export interface ProductSection {
   title: string;
   description: string;
   badgeLabel: string;
+  /** Section is shown with a highlighted "Coming soon" label. */
+  comingSoon: boolean;
   products: Product[];
 }
 
@@ -22,25 +24,28 @@ const SECTION_ORDER: ProductSectionId[] = ["singles", "combos", "jars"];
 
 const SECTION_DETAILS: Record<
   ProductSectionId,
-  Pick<ProductSection, "eyebrow" | "title" | "description" | "badgeLabel">
+  Pick<ProductSection, "eyebrow" | "title" | "description" | "badgeLabel" | "comingSoon">
 > = {
   singles: {
     eyebrow: "Everyday",
     title: "Single Pieces",
     description: "Jowar, kurmura and sesame peanut chikki, sold individually.",
     badgeLabel: "Single",
+    comingSoon: false,
   },
   combos: {
     eyebrow: "Assortments",
     title: "Combos",
     description: "Discovery, variety and family sharing packs.",
     badgeLabel: "Combo",
+    comingSoon: true,
   },
   jars: {
     eyebrow: "Stock up",
     title: "Jars",
     description: "Jowar, kurmura and sesame peanut chikki jars.",
     badgeLabel: "Jar",
+    comingSoon: true,
   },
 };
 
@@ -98,6 +103,16 @@ export function getProductSectionId(name: string): ProductSectionId {
   }
   return "singles";
 }
+
+/**
+ * True for products whose section is not on sale yet (jars and combos).
+ * These are shown with a "Coming soon" label and cannot be added to the cart.
+ */
+export function isComingSoonProduct(name: string | null | undefined): boolean {
+  return SECTION_DETAILS[getProductSectionId(name ?? "")].comingSoon;
+}
+
+export const COMING_SOON_MESSAGE = "Coming soon – not available to order yet.";
 
 /**
  * Hide duplicate storefront records that share the same name and price.

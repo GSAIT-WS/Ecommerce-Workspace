@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/components/ui/sonner";
+import { isComingSoonProduct } from "@/lib/productSections";
 
 interface ProductListCardProps {
   id?: string;
@@ -25,9 +26,11 @@ const ProductListCard = ({
 }: ProductListCardProps) => {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
+  const comingSoon = isComingSoonProduct(name);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (comingSoon) return;
     addToCart({ id, name, tag, price, originalPrice, image });
     toast.success("Added to cart ✓");
     setAdded(true);
@@ -88,6 +91,11 @@ const ProductListCard = ({
               </span>
             )}
           </div>
+          {comingSoon ? (
+            <Button size="sm" variant="outline" className="w-full rounded-full px-4 sm:w-auto" disabled>
+              <span className="text-sm">Coming soon</span>
+            </Button>
+          ) : (
           <div className="flex w-full gap-2 sm:w-auto">
             <Button
               size="sm"
@@ -115,6 +123,7 @@ const ProductListCard = ({
               <span className="text-sm">Buy</span>
             </Button>
           </div>
+          )}
         </div>
       </div>
     </Link>

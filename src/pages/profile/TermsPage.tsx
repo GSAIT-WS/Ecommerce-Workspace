@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const TermsPage = () => {
   const navigate = useNavigate();
@@ -107,8 +108,12 @@ const TermsPage = () => {
               <h2 className="mb-2 font-semibold">8. Contact</h2>
               <p className="text-sm text-muted-foreground">
                 For questions about these Terms, please contact us at
-                admin@purvita.in
+                admin@purvita.in or write to us at:
               </p>
+              <CompanyAddress
+                className="mt-2 text-sm text-muted-foreground"
+                nameClassName="text-foreground"
+              />
             </section>
           </div>
         </motion.div>

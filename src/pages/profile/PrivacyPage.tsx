@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const PrivacyPage = () => {
   const navigate = useNavigate();
@@ -107,8 +108,12 @@ const PrivacyPage = () => {
               <h2 className="mb-2 font-semibold">Contact Us</h2>
               <p className="text-sm text-muted-foreground">
                 For privacy-related questions or concerns, please contact our
-                Data Protection Officer at admin@purvita.in.
+                Data Protection Officer at admin@purvita.in, or write to us at:
               </p>
+              <CompanyAddress
+                className="mt-2 text-sm text-muted-foreground"
+                nameClassName="text-foreground"
+              />
             </section>
           </div>
         </motion.div>

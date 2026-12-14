@@ -31,10 +31,14 @@ import { resolveProductDescription } from "@/data/productDescriptions";
 import { resolvePackagingDetails } from "@/data/purvitaPackagingDetails";
 import { getProductRegulatoryInfo } from "@/data/productRegulatoryInfo";
 import { buildProductGallery } from "@/lib/productGallery";
+import NutritionPanel, { VegSymbol } from "@/components/product/NutritionPanel";
+import { isComingSoonProduct } from "@/lib/productSections";
+import { getExtraProductImages } from "@/data/productExtraImages";
 import ProductGallery from "@/components/product/ProductGallery";
 import { CrunchXDoodleBackground } from "@/components/doodles";
 import { useAuth } from "@/context/AuthContext";
 import { submitProductReview } from "@/services/productReviewApi";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 // Extended product details (for PDP display). The product description comes
 // from src/data/productDescriptions.ts.
@@ -159,6 +163,7 @@ const ProductDetailPage = () => {
           primaryImage: baseProduct.image,
           galleryUrls: baseProduct.galleryImages,
           labelImages: regulatoryInfo.labelImages,
+          extraImages: getExtraProductImages(regulatoryInfo.key),
         }),
         tags: Array.from(new Set([baseProduct.tag, ...details.tags])),
         packaging,
@@ -202,7 +207,11 @@ const ProductDetailPage = () => {
     );
   }
 
+  const comingSoon = isComingSoonProduct(product.name);
+  const canBuy = product.isActive && !comingSoon;
+
   const handleAddToCart = () => {
+    if (!canBuy) return;
     addToCart(
       {
         id: product.id,
@@ -269,6 +278,7 @@ const ProductDetailPage = () => {
 
   const handleBulkAddToCart = () => {
     const n = parseInt(bulkQty, 10);
+    if (!canBuy) return;
     if (isNaN(n) || n < 25) { setBulkError("Minimum bulk order is 25 units."); return; }
     addToCart(
       {
@@ -468,13 +478,21 @@ const ProductDetailPage = () => {
 
             {/* Quantity & Add to Cart */}
             <div className="flex flex-wrap items-center gap-4 pt-4">
-              <div className={`flex items-center gap-3 rounded-full border border-border bg-card px-2 py-1 ${!product.isActive ? "opacity-40 pointer-events-none" : ""}`}>
+              {comingSoon && (
+                <p className="w-full">
+                  <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 font-body text-xs font-bold uppercase tracking-[0.12em] text-accent-foreground shadow-sm">
+                    Coming soon
+                  </span>
+                  <span className="ml-2 font-body text-sm text-muted-foreground">Not available to order yet.</span>
+                </p>
+              )}
+              <div className={`flex items-center gap-3 rounded-full border border-border bg-card px-2 py-1 ${!canBuy ? "opacity-40 pointer-events-none" : ""}`}>
                 <Button
                   variant="ghost"
                   size="icon"
                   className="h-11 w-11 rounded-full"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  disabled={!product.isActive}
+                  disabled={!canBuy}
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -484,7 +502,7 @@ const ProductDetailPage = () => {
                   size="icon"
                   className="h-11 w-11 rounded-full"
                   onClick={() => setQuantity(quantity + 1)}
-                  disabled={!product.isActive}
+                  disabled={!canBuy}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -493,10 +511,10 @@ const ProductDetailPage = () => {
               <Button 
                 className="flex-1 rounded-full bg-primary px-8 py-6 font-body text-base font-semibold text-primary-foreground hover:bg-primary/90 sm:flex-none disabled:opacity-50 disabled:cursor-not-allowed"
                 onClick={handleAddToCart}
-                disabled={!product.isActive}
+                disabled={!canBuy}
               >
                 <ShoppingCart className="mr-2 h-5 w-5" />
-                Add to Cart
+                {comingSoon ? "Coming soon" : "Add to Cart"}
               </Button>
 
               <Button
@@ -528,7 +546,7 @@ const ProductDetailPage = () => {
           className="mt-12"
         >
           <Tabs defaultValue={packaging ? "nutrition" : "reviews"} className="w-full">
-            <TabsList className="h-auto w-full justify-start gap-2 rounded-none border-b border-border bg-transparent p-0">
+            <TabsList className="h-auto w-full justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-b border-border bg-transparent p-0">
               {packaging && (
                 <>
                   <TabsTrigger value="nutrition" className="rounded-none border-b-2 border-transparent px-6 py-3 font-body font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent">
@@ -547,56 +565,22 @@ const ProductDetailPage = () => {
             {packaging && (
               <>
                 <TabsContent value="nutrition" className="mt-6">
-                  <div className="grid gap-6 md:grid-cols-2">
-                    <div className="rounded-2xl border border-border bg-card p-6">
-                      <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Nutrition Facts</h3>
-                      <p className="mb-4 font-body text-sm text-muted-foreground">Serving Size: {packaging.nutrition.servingSize}</p>
-                      <div className="space-y-3">
-                        {[
-                          { label: "Energy / Calories", value: packaging.nutrition.energy },
-                          { label: "Protein", value: packaging.nutrition.protein },
-                          { label: "Carbohydrates", value: packaging.nutrition.carbohydrates },
-                          { label: "Total Sugars", value: packaging.nutrition.totalSugars },
-                          { label: "Added Sugars", value: packaging.nutrition.addedSugars },
-                          { label: "Total Fat", value: packaging.nutrition.totalFat },
-                          { label: "Saturated Fat", value: packaging.nutrition.saturatedFat },
-                          { label: "Unsaturated Fat", value: packaging.nutrition.unsaturatedFat },
-                          { label: "MUFA", value: packaging.nutrition.mufa },
-                          { label: "PUFA", value: packaging.nutrition.pufa },
-                          { label: "Cholesterol", value: packaging.nutrition.cholesterol },
-                          { label: "Trans Fat", value: packaging.nutrition.transFat },
-                          { label: "Sodium", value: packaging.nutrition.sodium },
-                        ].map((item) => (
-                          <div key={item.label} className="flex justify-between border-b border-border pb-2 last:border-0">
-                            <span className="font-body text-sm text-muted-foreground">{item.label}</span>
-                            <span className="font-body text-sm font-semibold text-foreground">{item.value}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <div className="rounded-2xl border border-border bg-card p-6">
-                        <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Package Details</h3>
-                        <div className="space-y-3 font-body text-sm">
-                          <p className="flex justify-between"><span>Net Weight</span><span className="font-semibold">{packaging.netWeight}</span></p>
-                          <p className="flex justify-between"><span>MRP</span><span className="font-semibold">{packaging.mrp}</span></p>
-                          <p className="flex justify-between gap-4"><span>Best Before</span><span className="text-right font-semibold">{packaging.bestBefore}</span></p>
-                        </div>
-                      </div>
-                      <div className="rounded-2xl border border-border bg-card p-6">
-                        <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Dietary Info</h3>
-                        <Badge className="rounded-full bg-secondary/10 px-3 py-1 font-body text-secondary-foreground dark:text-secondary">Vegetarian</Badge>
-                        <p className="mt-4 font-body text-sm"><span className="font-semibold">Allergen:</span> {packaging.allergen}</p>
-                        <p className="mt-3 font-body text-sm"><span className="font-semibold">Storage:</span> {packaging.storage}</p>
-                      </div>
-                    </div>
-                  </div>
+                  <NutritionPanel packaging={packaging} />
                 </TabsContent>
 
                 <TabsContent value="ingredients" className="mt-6">
                   <div className="rounded-2xl border border-border bg-card p-6">
-                    <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Full Ingredients List</h3>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <h3 className="font-display text-lg font-semibold text-foreground">Full Ingredients List</h3>
+                      <span className="inline-flex items-center gap-2 font-body text-sm font-semibold text-foreground">
+                        <VegSymbol />
+                        {packaging.dietaryType ?? "Vegetarian"}
+                      </span>
+                    </div>
                     <p className="font-body leading-relaxed text-muted-foreground">{packaging.ingredients}</p>
+                    <p className="mt-3 font-body text-sm font-semibold text-amber-800 dark:text-amber-300">
+                      Allergen: {packaging.allergen}
+                    </p>
                     <div className="mt-6 grid gap-3 rounded-xl border border-border p-4 font-body text-sm md:grid-cols-2">
                       <p><span className="font-semibold">Manufacturer:</span> {packaging.manufacturer}</p>
                       <p><span className="font-semibold">Marketer:</span> {packaging.marketer}</p>
@@ -756,7 +740,7 @@ const ProductDetailPage = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className={`mt-16 scroll-mt-24 rounded-3xl border border-border bg-card p-6 md:p-10 ${!product.isActive ? "opacity-50 pointer-events-none select-none" : ""}`}
+          className={`mt-16 scroll-mt-24 rounded-3xl border border-border bg-card p-6 md:p-10 ${!canBuy ? "opacity-50 pointer-events-none select-none" : ""}`}
         >
           {/* Section Header */}
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
@@ -807,6 +791,7 @@ const ProductDetailPage = () => {
               <Button
                 className="w-full rounded-xl bg-primary py-6 font-body text-base font-semibold text-primary-foreground hover:bg-primary/90"
                 onClick={handleBulkAddToCart}
+                disabled={!canBuy}
               >
                 <ShoppingCart className="mr-2 h-5 w-5" />
                 Add Bulk to Cart
@@ -834,6 +819,10 @@ const ProductDetailPage = () => {
                 >
                   7842245679
                 </a>
+                <CompanyAddress
+                  className="pt-1 font-body text-sm text-muted-foreground"
+                  nameClassName="text-foreground"
+                />
               </div>
             </div>
           </div>

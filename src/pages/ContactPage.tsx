@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Mail, Phone, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, MapPin, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,6 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const contactFaqs = [
   {
@@ -104,6 +105,18 @@ const ContactPage = ({ embedded = false }: { embedded?: boolean }) => {
                     </div>
                   </div>
                 ))}
+                <div className="flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <MapPin className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-body text-xs font-medium text-muted-foreground">Address</p>
+                    <CompanyAddress
+                      className="font-body text-sm text-foreground"
+                      nameClassName="text-foreground"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="rounded-2xl bg-primary/5 p-6 text-center">

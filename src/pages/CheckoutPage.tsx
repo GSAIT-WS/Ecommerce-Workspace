@@ -16,6 +16,7 @@ import type { ApiAddress } from "@/services/addressApi";
 import { toast } from "sonner";
 import { canProceedFromCheckout, getCheckoutCtaLabel } from "@/lib/checkoutFlow";
 import { formatProductName } from "@/lib/productName";
+import { COMING_SOON_MESSAGE, isComingSoonProduct } from "@/lib/productSections";
 
 const labelIcon = (label?: string) => {
   switch (label?.toLowerCase()) {
@@ -73,6 +74,12 @@ const CheckoutPage = () => {
   });
 
   const handleProceedToPayment = () => {
+    const comingSoonItem = cartItems.find((item) => isComingSoonProduct(item.name));
+    if (comingSoonItem) {
+      toast.error(`${formatProductName(comingSoonItem.name)}: ${COMING_SOON_MESSAGE} Remove it from your cart to continue.`);
+      navigate("/cart");
+      return;
+    }
     if (addresses.length === 0) {
       toast.error("Add a delivery address to continue.");
       return;

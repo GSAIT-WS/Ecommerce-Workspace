@@ -20,6 +20,7 @@ import {
 import { clearServerCart } from "@/services/checkoutApi";
 import { useAuth } from "@/context/AuthContext";
 import { FREE_SHIPPING_THRESHOLD, STANDARD_DELIVERY_FEE } from "@/lib/shipping";
+import { COMING_SOON_MESSAGE, isComingSoonProduct } from "@/lib/productSections";
 
 const CART_STORAGE_KEY = "crunchx_cart";
 const PENDING_MERGE_KEY = "crunchx_pending_cart_merge";
@@ -159,6 +160,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const snapshot = [...itemsRef.current];
           for (const it of snapshot) {
             if (it.serverCartItemId) continue;
+            if (isComingSoonProduct(it.name)) continue;
             const r = await addToCartApi(
               { product_id: it.id, quantity: it.quantity, item_type: "product" },
               token,
@@ -204,6 +206,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
+      if (isComingSoonProduct(item.name)) {
+        toast.error(`${item.name}: ${COMING_SOON_MESSAGE}`);
+        return;
+      }
       setItems((prevItems) => {
         const match = (i: CartItem) =>
           i.id === item.id && i.serverCartItemId === item.serverCartItemId;

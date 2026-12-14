@@ -86,6 +86,15 @@ const HelpCenterPage = () => {
             </Button>
           </div>
 
+          {/* Address */}
+          <div className="mb-6 flex items-start gap-3 rounded-xl bg-card p-4 shadow-sm">
+            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="mb-1 text-sm font-semibold">Our Address</h2>
+              <CompanyAddress className="text-sm text-muted-foreground" nameClassName="text-foreground" />
+            </div>
+          </div>
+
           {/* FAQs */}
           <div className="rounded-xl bg-card p-4 shadow-sm">
             <h2 className="mb-4 font-semibold">Frequently Asked Questions</h2>

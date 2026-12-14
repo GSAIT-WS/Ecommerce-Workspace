@@ -53,12 +53,19 @@ const ShopSectionCarousel = ({ section }: { section: ProductSection }) => {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="eyebrow eyebrow-readable mb-2">{section.eyebrow}</p>
-            <h3
-              id={`shop-${section.id}-heading`}
-              className="font-brand text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2rem]"
-            >
-              {section.title}
-            </h3>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h3
+                id={`shop-${section.id}-heading`}
+                className="font-brand text-[1.75rem] font-semibold leading-tight tracking-[-0.03em] text-foreground sm:text-[2rem]"
+              >
+                {section.title}
+              </h3>
+              {section.comingSoon && (
+                <span className="inline-flex items-center rounded-full bg-accent px-3 py-1 font-body text-xs font-bold uppercase tracking-[0.12em] text-accent-foreground shadow-sm ring-1 ring-inset ring-white/35">
+                  Coming soon
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
