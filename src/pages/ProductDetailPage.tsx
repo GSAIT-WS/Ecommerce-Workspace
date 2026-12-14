@@ -145,11 +145,18 @@ const ProductDetailPage = () => {
 
   const { data: baseProduct, isLoading, error } = useProduct(id);
   const details = productDetails.default;
-  const packaging = resolvePackagingDetails(
-    baseProduct?.name,
-    baseProduct?.sku,
-    baseProduct?.packagingDetails,
-  );
+  // Jars and combos: their label details (net weight, MRP, ingredients,
+  // nutrition, allergens) are not verified yet, so the Nutrition and
+  // Ingredients tabs show "Coming soon" instead. See left.md.
+  const infoComingSoon = Boolean(baseProduct) && isComingSoonProduct(baseProduct?.name);
+  const packaging = infoComingSoon
+    ? null
+    : resolvePackagingDetails(
+        baseProduct?.name,
+        baseProduct?.sku,
+        baseProduct?.packagingDetails,
+      );
+  const showInfoTabs = Boolean(packaging) || infoComingSoon;
 
   const regulatoryInfo = baseProduct ? getProductRegulatoryInfo(baseProduct) : null;
 
@@ -545,9 +552,9 @@ const ProductDetailPage = () => {
           transition={{ delay: 0.25 }}
           className="mt-12"
         >
-          <Tabs defaultValue={packaging ? "nutrition" : "reviews"} className="w-full">
+          <Tabs defaultValue={showInfoTabs ? "nutrition" : "reviews"} className="w-full">
             <TabsList className="h-auto w-full justify-start gap-2 overflow-x-auto overflow-y-hidden rounded-none border-b border-border bg-transparent p-0">
-              {packaging && (
+              {showInfoTabs && (
                 <>
                   <TabsTrigger value="nutrition" className="rounded-none border-b-2 border-transparent px-6 py-3 font-body font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent">
                     Nutrition
@@ -561,6 +568,25 @@ const ProductDetailPage = () => {
                 Reviews{reviews.length > 0 ? ` (${reviews.length.toLocaleString()})` : ""}
               </TabsTrigger>
             </TabsList>
+
+            {infoComingSoon && (
+              <>
+                {(["nutrition", "ingredients"] as const).map((tab) => (
+                  <TabsContent key={tab} value={tab} className="mt-6">
+                    <div className="rounded-2xl border border-border bg-card px-6 py-10 text-center">
+                      <span className="inline-flex items-center rounded-full bg-accent px-4 py-1.5 font-body text-sm font-bold uppercase tracking-[0.14em] text-accent-foreground shadow-sm">
+                        Coming soon
+                      </span>
+                      <p className="mx-auto mt-4 max-w-md font-body text-sm text-muted-foreground">
+                        {tab === "nutrition"
+                          ? "Nutrition, dietary and pack details for this product will be available soon."
+                          : "The ingredients and allergen information for this product will be available soon."}
+                      </p>
+                    </div>
+                  </TabsContent>
+                ))}
+              </>
+            )}
 
             {packaging && (
               <>
