@@ -32,6 +32,7 @@ import ProductCard from "@/components/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/lib/productImagePlaceholder";
 import { resolveProductDescription } from "@/data/productDescriptions";
+import { resolvePackagingDetails } from "@/data/purvitaPackagingDetails";
 import { CrunchXDoodleBackground } from "@/components/doodles";
 import { useAuth } from "@/context/AuthContext";
 import { submitProductReview } from "@/services/productReviewApi";
@@ -54,17 +55,34 @@ const productDetails: Record<string, {
   highlights: string[];
   nutrition: {
     servingSize: string;
-    calories: number;
+    calories: string | number;
     protein: string;
     carbs: string;
     fiber: string;
     sugar: string;
     fat: string;
     sodium: string;
+    totalSugars: string;
+    addedSugars: string;
+    saturatedFat: string;
+    unsaturatedFat: string;
+    mufa: string;
+    pufa: string;
+    cholesterol: string;
+    transFat: string;
     iron: string;
     calcium: string;
   };
   ingredients: string;
+  allergen: string;
+  storage: string;
+  netWeight: string;
+  mrp: string;
+  bestBefore: string;
+  manufacturer: string;
+  marketer: string;
+  fssaiLicences: string[];
+  consumerFeedback: string;
   dietInfo: {
     isVegan: boolean;
     isGlutenFree: boolean;
@@ -94,10 +112,27 @@ const productDetails: Record<string, {
       sugar: "3g",
       fat: "6g",
       sodium: "80mg",
+      totalSugars: "3g",
+      addedSugars: "0g",
+      saturatedFat: "1g",
+      unsaturatedFat: "5g",
+      mufa: "—",
+      pufa: "—",
+      cholesterol: "0mg",
+      transFat: "0g",
       iron: "15%",
       calcium: "10%"
     },
     ingredients: "Rolled Oats, Whey Protein, Almonds, Dates, Jaggery, Ragi Flour, Jowar Flakes, Bajra Puffs, Coconut Oil, Chia Seeds, Flax Seeds, Natural Vanilla, Pink Salt.",
+    allergen: "",
+    storage: "",
+    netWeight: "",
+    mrp: "",
+    bestBefore: "",
+    manufacturer: "",
+    marketer: "",
+    fssaiLicences: [],
+    consumerFeedback: "",
     dietInfo: {
       isVegan: false,
       isGlutenFree: true,
@@ -191,6 +226,7 @@ const ProductDetailPage = () => {
 
   const { data: baseProduct, isLoading, error } = useProduct(id);
   const details = productDetails.default;
+  const packaging = resolvePackagingDetails(baseProduct?.name, baseProduct?.externalId);
 
   const product = baseProduct
     ? {
@@ -199,6 +235,38 @@ const ProductDetailPage = () => {
         description: resolveProductDescription(baseProduct.name),
         images: buildProductGallery(baseProduct.image, baseProduct.galleryImages),
         tags: [baseProduct.tag, ...details.tags.slice(1)],
+        ...(packaging
+          ? {
+              ingredients: packaging.ingredients,
+              allergen: packaging.allergen,
+              storage: packaging.storage,
+              netWeight: packaging.netWeight,
+              mrp: packaging.mrp,
+              bestBefore: packaging.bestBefore,
+              manufacturer: packaging.manufacturer,
+              marketer: packaging.marketer,
+              fssaiLicences: packaging.fssaiLicences,
+              consumerFeedback: packaging.consumerFeedback,
+              nutrition: {
+                ...details.nutrition,
+                servingSize: packaging.nutrition.servingSize,
+                calories: packaging.nutrition.energy,
+                protein: packaging.nutrition.protein,
+                carbs: packaging.nutrition.carbohydrates,
+                sugar: packaging.nutrition.totalSugars,
+                fat: packaging.nutrition.totalFat,
+                sodium: packaging.nutrition.sodium,
+                totalSugars: packaging.nutrition.totalSugars,
+                addedSugars: packaging.nutrition.addedSugars,
+                saturatedFat: packaging.nutrition.saturatedFat,
+                unsaturatedFat: packaging.nutrition.unsaturatedFat,
+                mufa: packaging.nutrition.mufa,
+                pufa: packaging.nutrition.pufa,
+                cholesterol: packaging.nutrition.cholesterol,
+                transFat: packaging.nutrition.transFat,
+              },
+            }
+          : {}),
       }
     : null;
 
@@ -646,12 +714,18 @@ const ProductDetailPage = () => {
                   </p>
                   <div className="space-y-3">
                     {[
-                      { label: "Calories", value: product.nutrition.calories, unit: "kcal" },
+                      { label: "Energy / Calories", value: product.nutrition.calories, unit: typeof product.nutrition.calories === "number" ? "kcal" : "" },
                       { label: "Protein", value: product.nutrition.protein },
                       { label: "Carbohydrates", value: product.nutrition.carbs },
-                      { label: "Dietary Fiber", value: product.nutrition.fiber },
-                      { label: "Sugar", value: product.nutrition.sugar },
+                      { label: "Total Sugars", value: product.nutrition.totalSugars },
+                      { label: "Added Sugars", value: product.nutrition.addedSugars },
                       { label: "Total Fat", value: product.nutrition.fat },
+                      { label: "Saturated Fat", value: product.nutrition.saturatedFat },
+                      { label: "Unsaturated Fat", value: product.nutrition.unsaturatedFat },
+                      { label: "MUFA", value: product.nutrition.mufa },
+                      { label: "PUFA", value: product.nutrition.pufa },
+                      { label: "Cholesterol", value: product.nutrition.cholesterol },
+                      { label: "Trans Fat", value: product.nutrition.transFat },
                       { label: "Sodium", value: product.nutrition.sodium }
                     ].map((item) => (
                       <div key={item.label} className="flex justify-between border-b border-border pb-2 last:border-0">
@@ -667,23 +741,27 @@ const ProductDetailPage = () => {
                 <div className="space-y-4">
                   <div className="rounded-2xl border border-border bg-card p-6">
                     <h3 className="mb-4 font-display text-lg font-semibold text-foreground">
-                      Daily Value %
+                      Package Details
                     </h3>
                     <div className="space-y-4">
                       <div>
                         <div className="mb-1 flex justify-between font-body text-sm">
-                          <span>Iron</span>
-                          <span className="font-semibold">{product.nutrition.iron}</span>
+                          <span>Net Weight</span>
+                          <span className="font-semibold">{product.netWeight || `${baseProduct?.weightGrams ?? ""}${baseProduct?.weightGrams ? " g" : ""}`}</span>
                         </div>
-                        <Progress value={15} className="h-2" />
                       </div>
                       <div>
                         <div className="mb-1 flex justify-between font-body text-sm">
-                          <span>Calcium</span>
-                          <span className="font-semibold">{product.nutrition.calcium}</span>
+                          <span>MRP</span>
+                          <span className="font-semibold">{product.mrp || `₹${product.price}/-`}</span>
                         </div>
-                        <Progress value={10} className="h-2" />
                       </div>
+                      {product.bestBefore && (
+                        <div className="mb-1 flex justify-between gap-4 font-body text-sm">
+                          <span>Best Before</span>
+                          <span className="text-right font-semibold">{product.bestBefore}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -708,6 +786,16 @@ const ProductDetailPage = () => {
                         </Badge>
                       )}
                     </div>
+                    {product.allergen && (
+                      <p className="mt-4 font-body text-sm font-semibold text-foreground">
+                        Allergen: <span className="font-normal text-muted-foreground">{product.allergen}</span>
+                      </p>
+                    )}
+                    {product.storage && (
+                      <p className="mt-3 font-body text-sm font-semibold text-foreground">
+                        Storage: <span className="font-normal text-muted-foreground">{product.storage}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -722,19 +810,40 @@ const ProductDetailPage = () => {
                 <p className="font-body leading-relaxed text-muted-foreground">
                   {product.ingredients}
                 </p>
+                {product.allergen && (
+                  <p className="mt-4 rounded-xl bg-muted/50 p-3 font-body text-sm font-semibold text-foreground">
+                    Allergen Information: <span className="font-normal">{product.allergen}</span>
+                  </p>
+                )}
+                {(product.manufacturer || product.marketer || product.fssaiLicences.length > 0) && (
+                  <div className="mt-6 grid gap-3 rounded-xl border border-border p-4 font-body text-sm md:grid-cols-2">
+                    {product.manufacturer && (
+                      <p><span className="font-semibold">Manufacturer:</span> {product.manufacturer}</p>
+                    )}
+                    {product.marketer && (
+                      <p><span className="font-semibold">Marketer:</span> {product.marketer}</p>
+                    )}
+                    {product.fssaiLicences.length > 0 && (
+                      <p className="md:col-span-2">
+                        <span className="font-semibold">FSSAI Licences:</span>{" "}
+                        {product.fssaiLicences.join(", ")}
+                      </p>
+                    )}
+                    {product.consumerFeedback && (
+                      <p className="md:col-span-2">
+                        <span className="font-semibold">Consumer Feedback:</span>{" "}
+                        {product.consumerFeedback}
+                      </p>
+                    )}
+                  </div>
+                )}
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <div className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2">
-                    <Check className="h-4 w-4 text-secondary" />
-                    <span className="font-body text-sm">No Artificial Colors</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2">
-                    <Check className="h-4 w-4 text-secondary" />
-                    <span className="font-body text-sm">No Preservatives</span>
-                  </div>
-                  <div className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2">
-                    <Check className="h-4 w-4 text-secondary" />
-                    <span className="font-body text-sm">No Trans Fat</span>
-                  </div>
+                  {product.storage && (
+                    <div className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2">
+                      <Check className="h-4 w-4 text-secondary" />
+                      <span className="font-body text-sm">Packaging storage instructions included</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </TabsContent>
