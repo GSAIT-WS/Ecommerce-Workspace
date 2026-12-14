@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Star, ShoppingCart, Check } from "lucide-react";
+import { ShoppingCart, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
@@ -12,7 +12,6 @@ interface ProductListCardProps {
   tag: string;
   price: number;
   originalPrice?: number;
-  rating: number;
   image: string;
 }
 
@@ -22,7 +21,6 @@ const ProductListCard = ({
   tag,
   price,
   originalPrice,
-  rating,
   image,
 }: ProductListCardProps) => {
   const { addToCart } = useCart();
@@ -68,26 +66,9 @@ const ProductListCard = ({
           <h3 className="mb-1.5 font-display text-base font-bold tracking-[-0.02em] text-foreground transition-colors duration-300 group-hover:text-primary md:text-lg">
             {name}
           </h3>
-          
-          {/* Rating */}
-          <div className="mb-2 flex items-center gap-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-3.5 w-3.5 ${
-                  i < Math.floor(rating)
-                    ? "fill-primary text-primary"
-                    : "fill-muted text-muted-foreground/25"
-                }`}
-              />
-            ))}
-            <span className="ml-1 font-body text-sm text-muted-foreground">
-              {rating.toFixed(1)}
-            </span>
-          </div>
 
-          {/* Product facts (nutrition, diet, pack size ...) must only come from
-              real product / label data, never hardcoded or estimated. */}
+          {/* Product facts (rating, nutrition, diet, pack size ...) must only come
+              from real reviews / label data, never hardcoded or estimated. */}
         </div>
 
         {/* Price & Action */}

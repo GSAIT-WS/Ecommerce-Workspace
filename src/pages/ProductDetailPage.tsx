@@ -70,6 +70,12 @@ const reviews: {
 
 const ratingBreakdown: { stars: number; percentage: number }[] = [];
 
+// Average rating, calculated only from real reviews (never hardcoded).
+const averageRating =
+  reviews.length > 0
+    ? Math.round((reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length) * 10) / 10
+    : 0;
+
 // ── You May Also Like ───────────────────────────────────────────────────────
 const YouMayAlsoLike = ({ currentProductId }: { currentProductId: string }) => {
   const { data, isLoading } = useProducts({ limit: 4 });
@@ -382,7 +388,7 @@ const ProductDetailPage = () => {
                         <Star
                           key={i}
                           className={`h-5 w-5 ${
-                            i < Math.floor(product.rating)
+                            i < Math.floor(averageRating)
                               ? "fill-primary text-primary"
                               : "fill-muted text-muted-foreground/25"
                           }`}
@@ -390,7 +396,7 @@ const ProductDetailPage = () => {
                       ))}
                     </div>
                     <span className="font-body text-sm font-medium text-foreground">
-                      {product.rating}
+                      {averageRating}
                     </span>
                     <span className="font-body text-sm text-muted-foreground">
                       ({reviews.length.toLocaleString()} {reviews.length === 1 ? "review" : "reviews"})
@@ -530,14 +536,14 @@ const ProductDetailPage = () => {
                   <div className="rounded-2xl border border-border bg-card p-6">
                     <div className="mb-4 text-center">
                       <div className="font-display text-5xl font-bold text-foreground">
-                        {product.rating}
+                        {averageRating}
                       </div>
                       <div className="mt-2 flex justify-center gap-1">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
                             className={`h-5 w-5 ${
-                              i < Math.floor(product.rating)
+                              i < Math.floor(averageRating)
                                 ? "fill-primary text-primary"
                                 : "fill-muted text-muted-foreground/25"
                             }`}

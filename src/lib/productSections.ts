@@ -7,7 +7,6 @@ export type ProductSort =
   | "Relevance"
   | "Price: Low to High"
   | "Price: High to Low"
-  | "Rating"
   | "Newest";
 
 export interface ProductSection {
@@ -83,8 +82,6 @@ function compareProducts(
       return a.price - b.price || defaultCompare(section, a, b);
     case "Price: High to Low":
       return b.price - a.price || defaultCompare(section, a, b);
-    case "Rating":
-      return b.rating - a.rating || defaultCompare(section, a, b);
     case "Newest":
       return 0;
     default:

@@ -37,7 +37,6 @@ export interface Product {
   tag: string;
   price: number;
   originalPrice?: number;
-  rating: number;
   image: string;
   galleryImages?: string[];
   category: string;
@@ -79,7 +78,6 @@ export function mapApiProductToProduct(row: ApiProduct): Product {
     tag,
     price: row.price,
     originalPrice: row.compare_at_price ?? undefined,
-    rating: 4.5,
     image: row.image_url || PRODUCT_IMAGE_PLACEHOLDER,
     galleryImages,
     category: row.category_slug || "",

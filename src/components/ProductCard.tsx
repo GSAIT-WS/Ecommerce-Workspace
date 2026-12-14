@@ -12,7 +12,6 @@ interface ProductCardProps {
   tag: string;
   price: number;
   originalPrice?: number;
-  rating: number;
   image: string;
   badgeLabel?: string;
 }

@@ -21,7 +21,6 @@ const sortOptions = [
   "Relevance",
   "Price: Low to High",
   "Price: High to Low",
-  "Rating",
   "Newest",
 ] as const;
 
@@ -66,7 +65,6 @@ const SearchPage = ({ embedded = false }: { embedded?: boolean }) => {
   const filteredProducts = shopSections.flatMap((section) => section.products);
   const popularProducts = buildProductSections(apiProducts)
     .flatMap((section) => section.products)
-    .filter((product) => product.rating >= 4.5)
     .slice(0, 6);
 
   const { data: apiCategories } = useCategories();
@@ -268,24 +266,6 @@ const SearchPage = ({ embedded = false }: { embedded?: boolean }) => {
                       placeholder="Max"
                       className="h-9 w-24 rounded-lg font-body text-sm"
                     />
-                  </div>
-                </div>
-
-                {/* Rating (UI only) */}
-                <div>
-                  <h4 className="mb-2 font-body text-sm font-semibold text-foreground">
-                    Minimum Rating
-                  </h4>
-                  <div className="flex gap-2">
-                    {[4, 3, 2].map((rating) => (
-                      <Badge
-                        key={rating}
-                        variant="outline"
-                        className="cursor-pointer rounded-full border-border px-3 py-1 font-body text-xs hover:border-accent/50 hover:bg-accent/10"
-                      >
-                        {rating}+ ⭐
-                      </Badge>
-                    ))}
                   </div>
                 </div>
               </div>

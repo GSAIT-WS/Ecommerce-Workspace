@@ -20,7 +20,6 @@ function makeProduct(
     name,
     tag: "Product",
     price,
-    rating: 4.5,
     image,
     category: "",
     isActive: true,
