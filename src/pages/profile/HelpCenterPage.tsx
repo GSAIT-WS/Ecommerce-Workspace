@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, MessageCircle, Phone, Mail } from "lucide-react";
+import { ArrowLeft, MessageCircle, Phone, Mail, MapPin } from "lucide-react";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";

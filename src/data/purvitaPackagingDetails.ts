@@ -140,8 +140,8 @@ export const JOWAR_PACKAGING_DETAILS: PackagingDetails = {
   netWeight: "20 g",
   mrp: "₹10/-",
   bestBefore: "4 months from date of manufacture",
-  manufacturer: "Krunashy Foods",
-  marketer: "Giri Step Agro Industries Private Limited",
+  manufacturer: "Krunchy Foods",
+  marketer: "Giri Sree Agro Industries Private Limited",
   fssaiLicences: ["13622090000685", "10124999000637"],
   consumerFeedback: "admin@purvita.in",
 };
@@ -180,8 +180,8 @@ export const KURMURA_PACKAGING_DETAILS: PackagingDetails = {
   netWeight: "15 g",
   mrp: "₹10/-",
   bestBefore: "4 months from date of manufacture",
-  manufacturer: "Krunashy Foods",
-  marketer: "Giri Step Agro Industries Private Limited",
+  manufacturer: "Krunchy Foods",
+  marketer: "Giri Sree Agro Industries Private Limited",
   fssaiLicences: ["13622090000685", "10124999000637"],
   consumerFeedback: "admin@purvita.in",
 };
@@ -219,8 +219,8 @@ export const SESAME_PACKAGING_DETAILS: PackagingDetails = {
   netWeight: "20 g",
   mrp: "₹10/-",
   bestBefore: "4 months from date of manufacture",
-  manufacturer: "Krunashy Foods",
-  marketer: "Giri Step Agro Industries Private Limited",
+  manufacturer: "Krunchy Foods",
+  marketer: "Giri Sree Agro Industries Private Limited",
   fssaiLicences: ["13622090000685", "10124999000637"],
   consumerFeedback: "admin@purvita.in",
 };

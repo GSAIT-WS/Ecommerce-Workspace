@@ -114,7 +114,6 @@ const AboutPage = () => {
             <h3 className="mb-3 font-semibold">Get in Touch</h3>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>📧 admin@purvita.in</p>
-              <p>📞 1800-XXX-XXXX (Toll Free)</p>
               <div className="flex gap-2 pt-1">
                 <span aria-hidden>📍</span>
                 <CompanyAddress nameClassName="text-foreground" />

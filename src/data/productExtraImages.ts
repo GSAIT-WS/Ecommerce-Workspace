@@ -12,7 +12,7 @@
  * Set `view` for pack/label photos (e.g. "back"): they are captioned
  * "Back label" and shown uncropped so the label text stays readable.
  */
-import rearJowar from "@/assets/product_images/jowar_peanut_rear_img.jpeg";
+import rearJowar from "@/assets/product_images/jowar_peanut_bar_rear_img.jpeg";
 import rearKurmura from "@/assets/product_images/kurmura_bar_rear_img.jpeg";
 import rearSesame from "@/assets/product_images/sesame_bar_rear_img.jpeg";
 import type { LabelView, RegulatoryKey } from "./productRegulatoryInfo";

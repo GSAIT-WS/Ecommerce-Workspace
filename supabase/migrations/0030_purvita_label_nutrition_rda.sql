@@ -1,10 +1,11 @@
 -- Update the label data of the three PURVITA single-piece chikkis to match
 -- the printed back-of-pack labels: ingredients with percentages, allergens,
 -- dietary type, and the full per-100 g nutrition table with %RDA per serve.
+-- Also corrects the marketer name (0029 had "Giri Step").
 --
 -- Only the keys below are replaced (jsonb `||`); net weight, MRP, best before,
--- manufacturer, marketer, FSSAI licences and consumer feedback from 0029 are
--- kept as they are. Jars are excluded: their label data is not final yet.
+-- manufacturer, FSSAI licences and consumer feedback from 0029 are kept as
+-- they are. Jars are excluded: their label data is not final yet.
 
 UPDATE ecommerce.products
 SET
@@ -23,6 +24,7 @@ SET
         'ingredients', 'Peanut (47%), Jaggery (35%), Jowar Millet (13%), Liquid Glucose, Rice Bran Oil, Rosemary Extract, Salt, and Antioxidant (E300).',
         'allergen', 'Contains Peanuts.',
         'dietaryType', 'Vegetarian',
+        'marketer', 'Giri Sree Agro Industries Private Limited',
         'nutrition', jsonb_build_object(
           'servingSize', '100 g',
           'energy', '501 kcal',
@@ -55,6 +57,7 @@ SET
         'ingredients', 'Jaggery (47%), Jowar Kurmura (24%), Peanut (22%), Liquid Glucose, Rice Bran Oil, Rosemary Extract, Salt, and Antioxidant (E300).',
         'allergen', 'Contains Peanuts.',
         'dietaryType', 'Vegetarian',
+        'marketer', 'Giri Sree Agro Industries Private Limited',
         'nutrition', jsonb_build_object(
           'servingSize', '100 g',
           'energy', '468.4 kcal',
@@ -87,6 +90,7 @@ SET
         'ingredients', 'Jaggery (35%), Peanuts (22%), Sesame (18%), Jowar Millet (15%), Liquid Glucose, Isomalt (E953), Rice Bran Oil, Rosemary Extract, Salt, and Antioxidant (E300).',
         'allergen', 'Contains Peanuts and Sesame.',
         'dietaryType', 'Vegetarian',
+        'marketer', 'Giri Sree Agro Industries Private Limited',
         'nutrition', jsonb_build_object(
           'servingSize', '100 g',
           'energy', '497.29 kcal',
