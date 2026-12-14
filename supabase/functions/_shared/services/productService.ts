@@ -7,6 +7,7 @@ import { isValidUuid } from "../validation.ts";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
+const MAX_SEARCH_LENGTH = 100;
 
 export function validateListProductsParams(body: unknown): {
   valid: true;
@@ -30,16 +31,26 @@ export function validateListProductsParams(body: unknown): {
     if (typeof o.search !== "string") {
       return { valid: false, error: "search must be a string" };
     }
+    if (o.search.trim().length > MAX_SEARCH_LENGTH) {
+      return { valid: false, error: `search must be ${MAX_SEARCH_LENGTH} characters or fewer` };
+    }
   }
+  let minPrice: number | undefined;
   if (o.min_price !== undefined && o.min_price !== null) {
     if (typeof o.min_price !== "number" || o.min_price < 0 || !Number.isFinite(o.min_price)) {
       return { valid: false, error: "min_price must be a non-negative number" };
     }
+    minPrice = o.min_price;
   }
+  let maxPrice: number | undefined;
   if (o.max_price !== undefined && o.max_price !== null) {
     if (typeof o.max_price !== "number" || o.max_price < 0 || !Number.isFinite(o.max_price)) {
       return { valid: false, error: "max_price must be a non-negative number" };
     }
+    maxPrice = o.max_price;
+  }
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    return { valid: false, error: "min_price must be less than or equal to max_price" };
   }
   let limit = DEFAULT_LIMIT;
   if (o.limit !== undefined && o.limit !== null) {

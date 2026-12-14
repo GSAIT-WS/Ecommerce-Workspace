@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
@@ -27,6 +28,7 @@ import { toast } from "@/components/ui/sonner";
 import ProductCard from "@/components/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
 import { resolveProductDescription } from "@/data/productDescriptions";
+import { resolvePackagingDetails } from "@/data/purvitaPackagingDetails";
 import { getProductRegulatoryInfo } from "@/data/productRegulatoryInfo";
 import { buildProductGallery } from "@/lib/productGallery";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -40,11 +42,7 @@ import { submitProductReview } from "@/services/productReviewApi";
 // "Rich in Iron", "Gluten-Free", protein content ...) must not be added here
 // unless they are backed by lab reports and permitted under FSSAI
 // (Advertising and Claims) Regulations.
-const productDetails: Record<string, {
-  subtitle: string;
-  tags: string[];
-  highlights: string[];
-}> = {
+const productDetails = {
   default: {
     subtitle: "Made from natural ingredients",
     tags: ["Multigrain"],
@@ -143,6 +141,11 @@ const ProductDetailPage = () => {
 
   const { data: baseProduct, isLoading, error } = useProduct(id);
   const details = productDetails.default;
+  const packaging = resolvePackagingDetails(
+    baseProduct?.name,
+    baseProduct?.sku,
+    baseProduct?.packagingDetails,
+  );
 
   const regulatoryInfo = baseProduct ? getProductRegulatoryInfo(baseProduct) : null;
 
@@ -158,6 +161,7 @@ const ProductDetailPage = () => {
           labelImages: regulatoryInfo.labelImages,
         }),
         tags: Array.from(new Set([baseProduct.tag, ...details.tags])),
+        packaging,
       }
     : null;
 
@@ -523,13 +527,88 @@ const ProductDetailPage = () => {
           transition={{ delay: 0.25 }}
           className="mt-12"
         >
-          <section aria-labelledby="reviews-heading">
-            <h2
-              id="reviews-heading"
-              className="mb-6 font-display text-xl font-bold text-foreground md:text-2xl"
-            >
-              Reviews{reviews.length > 0 ? ` (${reviews.length.toLocaleString()})` : ""}
-            </h2>
+          <Tabs defaultValue={packaging ? "nutrition" : "reviews"} className="w-full">
+            <TabsList className="h-auto w-full justify-start gap-2 rounded-none border-b border-border bg-transparent p-0">
+              {packaging && (
+                <>
+                  <TabsTrigger value="nutrition" className="rounded-none border-b-2 border-transparent px-6 py-3 font-body font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent">
+                    Nutrition
+                  </TabsTrigger>
+                  <TabsTrigger value="ingredients" className="rounded-none border-b-2 border-transparent px-6 py-3 font-body font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent">
+                    Ingredients
+                  </TabsTrigger>
+                </>
+              )}
+              <TabsTrigger value="reviews" className="rounded-none border-b-2 border-transparent px-6 py-3 font-body font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent">
+                Reviews{reviews.length > 0 ? ` (${reviews.length.toLocaleString()})` : ""}
+              </TabsTrigger>
+            </TabsList>
+
+            {packaging && (
+              <>
+                <TabsContent value="nutrition" className="mt-6">
+                  <div className="grid gap-6 md:grid-cols-2">
+                    <div className="rounded-2xl border border-border bg-card p-6">
+                      <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Nutrition Facts</h3>
+                      <p className="mb-4 font-body text-sm text-muted-foreground">Serving Size: {packaging.nutrition.servingSize}</p>
+                      <div className="space-y-3">
+                        {[
+                          { label: "Energy / Calories", value: packaging.nutrition.energy },
+                          { label: "Protein", value: packaging.nutrition.protein },
+                          { label: "Carbohydrates", value: packaging.nutrition.carbohydrates },
+                          { label: "Total Sugars", value: packaging.nutrition.totalSugars },
+                          { label: "Added Sugars", value: packaging.nutrition.addedSugars },
+                          { label: "Total Fat", value: packaging.nutrition.totalFat },
+                          { label: "Saturated Fat", value: packaging.nutrition.saturatedFat },
+                          { label: "Unsaturated Fat", value: packaging.nutrition.unsaturatedFat },
+                          { label: "MUFA", value: packaging.nutrition.mufa },
+                          { label: "PUFA", value: packaging.nutrition.pufa },
+                          { label: "Cholesterol", value: packaging.nutrition.cholesterol },
+                          { label: "Trans Fat", value: packaging.nutrition.transFat },
+                          { label: "Sodium", value: packaging.nutrition.sodium },
+                        ].map((item) => (
+                          <div key={item.label} className="flex justify-between border-b border-border pb-2 last:border-0">
+                            <span className="font-body text-sm text-muted-foreground">{item.label}</span>
+                            <span className="font-body text-sm font-semibold text-foreground">{item.value}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="space-y-4">
+                      <div className="rounded-2xl border border-border bg-card p-6">
+                        <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Package Details</h3>
+                        <div className="space-y-3 font-body text-sm">
+                          <p className="flex justify-between"><span>Net Weight</span><span className="font-semibold">{packaging.netWeight}</span></p>
+                          <p className="flex justify-between"><span>MRP</span><span className="font-semibold">{packaging.mrp}</span></p>
+                          <p className="flex justify-between gap-4"><span>Best Before</span><span className="text-right font-semibold">{packaging.bestBefore}</span></p>
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-border bg-card p-6">
+                        <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Dietary Info</h3>
+                        <Badge className="rounded-full bg-secondary/10 px-3 py-1 font-body text-secondary-foreground dark:text-secondary">Vegetarian</Badge>
+                        <p className="mt-4 font-body text-sm"><span className="font-semibold">Allergen:</span> {packaging.allergen}</p>
+                        <p className="mt-3 font-body text-sm"><span className="font-semibold">Storage:</span> {packaging.storage}</p>
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="ingredients" className="mt-6">
+                  <div className="rounded-2xl border border-border bg-card p-6">
+                    <h3 className="mb-4 font-display text-lg font-semibold text-foreground">Full Ingredients List</h3>
+                    <p className="font-body leading-relaxed text-muted-foreground">{packaging.ingredients}</p>
+                    <div className="mt-6 grid gap-3 rounded-xl border border-border p-4 font-body text-sm md:grid-cols-2">
+                      <p><span className="font-semibold">Manufacturer:</span> {packaging.manufacturer}</p>
+                      <p><span className="font-semibold">Marketer:</span> {packaging.marketer}</p>
+                      <p className="md:col-span-2"><span className="font-semibold">FSSAI Licences:</span> {packaging.fssaiLicences.join(", ")}</p>
+                      <p className="md:col-span-2"><span className="font-semibold">Consumer Feedback:</span> {packaging.consumerFeedback}</p>
+                    </div>
+                  </div>
+                </TabsContent>
+              </>
+            )}
+
+            <TabsContent value="reviews" className="mt-6">
               {reviews.length > 0 ? (
                 <div className="grid gap-8 lg:grid-cols-3">
                   {/* Rating Summary — only shown when real review data exists */}
@@ -666,7 +745,8 @@ const ProductDetailPage = () => {
                   </Button>
                 </motion.div>
               )}
-          </section>
+            </TabsContent>
+          </Tabs>
         </motion.div>
 
         {/* Bulk Order Section */}

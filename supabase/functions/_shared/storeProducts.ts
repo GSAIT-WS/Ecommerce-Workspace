@@ -40,6 +40,7 @@ export interface StoreProductRow {
   is_active: boolean;
   is_in_deletion_period: boolean;
   weight_grams: number | null;
+  packaging_details: Record<string, unknown> | null;
   tags: string[];
   created_at: string;
   updated_at: string;
@@ -72,6 +73,9 @@ function mapRow(row: Record<string, unknown>): StoreProductRow {
     is_active: Boolean(row.is_active),
     is_in_deletion_period: Boolean(row.is_in_deletion_period),
     weight_grams: row.weight_grams != null ? Number(row.weight_grams) : null,
+    packaging_details: row.packaging_details && typeof row.packaging_details === "object"
+      ? row.packaging_details as Record<string, unknown>
+      : null,
     tags: Array.isArray(row.tags) ? (row.tags as unknown[]).map(String) : [],
     created_at: String(row.created_at),
     updated_at: String(row.updated_at),
@@ -133,6 +137,7 @@ function productSelectSql(categorySlugColumn: string): string {
     p.is_active,
     COALESCE(p.is_in_deletion_period, false) AS is_in_deletion_period,
     p.weight_grams,
+    p.packaging_details,
     COALESCE(p.tags, '{}'::text[]) AS tags,
     p.created_at,
     p.updated_at

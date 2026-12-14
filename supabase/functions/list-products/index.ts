@@ -23,7 +23,7 @@ Deno.serve(async (req: Request) => {
       try {
         body = await req.json();
       } catch {
-        body = {};
+        return errorResponse("Invalid JSON body", 400);
       }
     } else {
       const url = new URL(req.url);
@@ -54,9 +54,10 @@ Deno.serve(async (req: Request) => {
 
     return successResponse({ items, total, limit: params.limit, offset: params.offset }, 200);
   } catch (e) {
+    console.error("[list-products]", e);
     return jsonResponse(
-      { success: false, error: e instanceof Error ? e.message : "Internal server error" },
-      500
+      { success: false, error: "Internal server error" },
+      500,
     );
   }
 });

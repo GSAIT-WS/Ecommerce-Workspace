@@ -23,6 +23,7 @@ export interface ApiProduct {
   is_active: boolean;
   is_in_deletion_period: boolean;
   weight_grams: number | null;
+  packaging_details?: Record<string, unknown> | null;
   tags: string[];
   created_at: string;
   updated_at: string;
@@ -42,6 +43,8 @@ export interface Product {
   category: string;
   isActive: boolean;
   isInDeletionPeriod: boolean;
+  weightGrams?: number;
+  packagingDetails?: Record<string, unknown>;
 }
 
 /**
@@ -83,6 +86,8 @@ export function mapApiProductToProduct(row: ApiProduct): Product {
     category: row.category_slug || "",
     isActive: row.is_active,
     isInDeletionPeriod: row.is_in_deletion_period,
+    weightGrams: row.weight_grams ?? undefined,
+    packagingDetails: row.packaging_details ?? undefined,
   };
 }
 
@@ -161,6 +166,7 @@ type DbProductRow = {
   is_active: boolean;
   is_in_deletion_period: boolean;
   weight_grams: number | null;
+  packaging_details: Record<string, unknown> | null;
   tags: string[] | null;
   created_at: string;
   updated_at: string;
@@ -181,6 +187,7 @@ function normalizeDbRow(row: DbProductRow, categorySlugById: Map<string, string>
     is_active: row.is_active,
     is_in_deletion_period: row.is_in_deletion_period,
     weight_grams: row.weight_grams,
+    packaging_details: row.packaging_details ?? null,
     tags: row.tags ?? [],
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -243,7 +250,7 @@ async function fetchProductsFromDatabase(
     .schema("ecommerce")
     .from("products")
     .select(
-      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, is_active, is_in_deletion_period, weight_grams, tags, created_at, updated_at",
+      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, is_active, is_in_deletion_period, weight_grams, packaging_details, tags, created_at, updated_at",
       { count: "exact" }
     )
     .order("updated_at", { ascending: false })
@@ -278,7 +285,7 @@ async function fetchProductsFromPublicView(
   let query = supabase
     .from("ecommerce_products")
     .select(
-      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, category_slug, is_active, is_in_deletion_period, weight_grams, tags, created_at, updated_at",
+      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, category_slug, is_active, is_in_deletion_period, weight_grams, packaging_details, tags, created_at, updated_at",
       { count: "exact" }
     )
     .order("updated_at", { ascending: false })
@@ -306,7 +313,7 @@ async function fetchProductByIdFromPublicView(productId: string): Promise<Produc
   const { data, error } = await supabase
     .from("ecommerce_products")
     .select(
-      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, category_slug, is_active, is_in_deletion_period, weight_grams, tags, created_at, updated_at"
+      "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, category_slug, is_active, is_in_deletion_period, weight_grams, packaging_details, tags, created_at, updated_at"
     )
     .eq("id", productId)
     .maybeSingle();
@@ -423,7 +430,7 @@ export async function fetchProductById(productId: string): Promise<Product | nul
       .schema("ecommerce")
       .from("products")
       .select(
-        "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, is_active, is_in_deletion_period, weight_grams, tags, created_at, updated_at"
+        "id, product_external_id, name, description, price, compare_at_price, image_url, gallery_urls, category_id, is_active, is_in_deletion_period, weight_grams, packaging_details, tags, created_at, updated_at"
       )
       .eq("id", productId)
       .maybeSingle();
