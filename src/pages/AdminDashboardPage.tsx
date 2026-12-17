@@ -27,6 +27,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { supabase } from "@/lib/supabaseClient";
 import logo from "@/assets/logo-trimmed.png";
 import {
   adminCustomers, adminNotifications, adminOrders, adminPayments, adminProducts,
@@ -397,15 +398,48 @@ const AdminDashboardPage = () => {
   const [orders, setOrders] = useState(() => adminOrders.map((item) => ({ ...item })));
   const [notifications, setNotifications] = useState(() => adminNotifications.map((item) => ({ ...item })));
   const [adminProfile, setAdminProfile] = useState(initialAdminProfile);
+  const [adminAuthorized, setAdminAuthorized] = useState<boolean | null>(null);
   const unreadNotifications = notifications.filter((item) => !item.read).length;
-  const isAuthenticated = sessionStorage.getItem(ADMIN_AUTH_KEY) === "1";
   const currentPath = location.pathname.replace(/\/+$/, "") || "/admin-dashboard";
   const activeItem = navItems.find((item) => item.path === currentPath) ?? {
     title: adminProfileRouteTitles[currentPath] ?? navItems[0].title,
     path: "",
     icon: UserRound,
   };
-  const logout = useCallback(() => {
+
+  useEffect(() => {
+    let cancelled = false;
+    const verifyAdmin = async () => {
+      if (sessionStorage.getItem(ADMIN_AUTH_KEY) !== "1") {
+        if (!cancelled) setAdminAuthorized(false);
+        return;
+      }
+
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        if (!cancelled) setAdminAuthorized(false);
+        return;
+      }
+
+      const { data: isAdmin, error } = await supabase.rpc("is_store_admin");
+      if (cancelled) return;
+      if (error || isAdmin !== true) {
+        await supabase.auth.signOut();
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        setAdminAuthorized(false);
+        return;
+      }
+      setAdminAuthorized(true);
+    };
+    void verifyAdmin();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut();
     sessionStorage.removeItem(ADMIN_AUTH_KEY);
     navigate("/admin-login", { replace: true });
   }, [navigate]);
@@ -425,7 +459,14 @@ const AdminDashboardPage = () => {
       default: return <Navigate to="/admin-dashboard" replace />;
     }
   }, [currentPath, navigate, orders, products, notifications, adminProfile, logout]);
-  if (!isAuthenticated) return <Navigate to="/admin-login" replace />;
+  if (adminAuthorized === null) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-background">
+        <div className="text-sm text-muted-foreground">Verifying administrator access...</div>
+      </div>
+    );
+  }
+  if (!adminAuthorized) return <Navigate to="/admin-login" replace />;
 
   const sidebar = (
     <div className="flex min-h-full flex-col">

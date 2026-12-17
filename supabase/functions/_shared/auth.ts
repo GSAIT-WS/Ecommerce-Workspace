@@ -10,6 +10,7 @@ import { createSupabaseClient } from "./supabaseClient.ts";
 interface AuthSuccess {
   authenticated: true;
   user_id: string;
+  is_admin: boolean;
 }
 
 interface AuthError {
@@ -19,6 +20,15 @@ interface AuthError {
 }
 
 export type AuthResult = AuthSuccess | AuthError;
+
+export function isAdminUser(user: { app_metadata?: Record<string, unknown> }): boolean {
+  const appMetadata = user.app_metadata ?? {};
+  return (
+    appMetadata.role === "admin" ||
+    appMetadata.role === "ecommerce_admin" ||
+    appMetadata.user_type === "ecommerce_admin"
+  );
+}
 
 /**
  * Authenticate the request and resolve user_id via JWT only.
@@ -65,7 +75,11 @@ export async function authenticateRequest(
       };
     }
 
-    return { authenticated: true, user_id: user.id };
+    return {
+      authenticated: true,
+      user_id: user.id,
+      is_admin: isAdminUser(user),
+    };
   } catch {
     return {
       authenticated: false,
@@ -73,6 +87,23 @@ export async function authenticateRequest(
       status: 401,
     };
   }
+}
+
+export async function authenticateAdminRequest(
+  req: Request,
+): Promise<AuthResult> {
+  const auth = await authenticateRequest(req);
+  if (!auth.authenticated) {
+    return auth;
+  }
+  if (!auth.is_admin) {
+    return {
+      authenticated: false,
+      error: "Administrator access required",
+      status: 403,
+    };
+  }
+  return auth;
 }
 
 /**

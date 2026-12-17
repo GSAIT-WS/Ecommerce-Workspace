@@ -12,8 +12,16 @@ export function validateCartItems(items: unknown): items is CartItemInput[] {
   for (const item of items) {
     const o = item as Record<string, unknown>;
     if (!item || typeof item !== "object") return false;
-    if (typeof o.quantity !== "number" || o.quantity < 1) return false;
-    if (typeof o.unit_price !== "number" || o.unit_price < 0) return false;
+    if (
+      typeof o.quantity !== "number" ||
+      !Number.isInteger(o.quantity) ||
+      o.quantity < 1
+    ) return false;
+    if (
+      typeof o.unit_price !== "number" ||
+      !Number.isFinite(o.unit_price) ||
+      o.unit_price < 0
+    ) return false;
     // product items have product_id; combo items have item_type and optionally customization_json
   }
   const totalQty = items.reduce(

@@ -12,7 +12,10 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: [path.join(root, "src/test/setup.ts")],
-    include: ["src/**/*.{test,spec}.{ts,tsx}"],
+    include: [
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "supabase/functions/_shared/services/**/*.{test,spec}.{ts,tsx}",
+    ],
   },
   resolve: {
     alias: { "@": path.join(root, "src") },

@@ -18,8 +18,10 @@ export function validateOrderInput(input: unknown): input is OrderInput {
       typeof item !== "object" ||
       typeof (item as Record<string, unknown>).product_id !== "string" ||
       typeof (item as Record<string, unknown>).quantity !== "number" ||
+      !Number.isInteger((item as Record<string, unknown>).quantity) ||
       (item as Record<string, unknown>).quantity < 1 ||
       typeof (item as Record<string, unknown>).unit_price !== "number" ||
+      !Number.isFinite((item as Record<string, unknown>).unit_price) ||
       (item as Record<string, unknown>).unit_price < 0
     )
       return false;
