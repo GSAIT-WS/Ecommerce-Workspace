@@ -33,6 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const guardSession = async () => {
       // Only activate an existing customer profile after verified auth session.
       try {
+        const { data: { session: activeSession } } = await supabase.auth.getSession();
+        const appMetadata = activeSession?.user.app_metadata ?? {};
+        if (
+          appMetadata.role === "admin" ||
+          appMetadata.role === "ecommerce_admin" ||
+          appMetadata.user_type === "ecommerce_admin"
+        ) {
+          return;
+        }
+
         await supabase.rpc("activate_customer_profile");
 
         const { data: isCustomer, error: guardError } = await supabase.rpc(

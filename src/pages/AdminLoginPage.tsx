@@ -6,13 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { supabase } from "@/lib/supabaseClient";
 import { EASE } from "@/lib/motion";
 import logo from "@/assets/logo-trimmed.png";
 import logoCream from "@/assets/logo-cream.png";
 
 const ADMIN_AUTH_KEY = "purvita_admin_authenticated";
-const ADMIN_EMAIL = "admin@purvita.in";
-const ADMIN_PASSWORD = "admin123";
 
 const AdminLoginPage = () => {
   usePageTitle("Admin Login");
@@ -20,9 +19,8 @@ const AdminLoginPage = () => {
   const reduceMotion = useReducedMotion();
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(
-    () => sessionStorage.getItem(ADMIN_AUTH_KEY) === "1",
-  );
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   if (isAuthenticated) return <Navigate to="/admin-dashboard" replace />;
 
@@ -31,15 +29,35 @@ const AdminLoginPage = () => {
     const formData = new FormData(event.currentTarget);
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     const password = String(formData.get("password") ?? "");
+    void (async () => {
+      setIsAuthenticating(true);
+      setError("");
 
-    if (email !== ADMIN_EMAIL || password !== ADMIN_PASSWORD) {
-      setError("Incorrect email or password.");
-      return;
-    }
+      const { data, error: signInError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
-    setIsAuthenticated(true);
-    navigate("/admin-dashboard", { replace: true });
+      if (signInError || !data.session) {
+        setError(signInError?.message ?? "Unable to sign in.");
+        setIsAuthenticating(false);
+        return;
+      }
+
+      const { data: isAdmin, error: adminError } = await supabase.rpc("is_store_admin");
+      if (adminError || isAdmin !== true) {
+        await supabase.auth.signOut();
+        sessionStorage.removeItem(ADMIN_AUTH_KEY);
+        setError("Administrator access is required.");
+        setIsAuthenticating(false);
+        return;
+      }
+
+      sessionStorage.setItem(ADMIN_AUTH_KEY, "1");
+      setIsAuthenticated(true);
+      setIsAuthenticating(false);
+      navigate("/admin-dashboard", { replace: true });
+    })();
   };
 
   return (
@@ -194,8 +212,8 @@ const AdminLoginPage = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.64, duration: 0.4, ease: EASE.smooth }}
             >
-              <Button type="submit" className="h-11 w-full rounded-xl">
-                Sign In
+              <Button type="submit" className="h-11 w-full rounded-xl" disabled={isAuthenticating}>
+                {isAuthenticating ? "Verifying..." : "Sign In"}
               </Button>
             </motion.div>
           </motion.form>
@@ -206,7 +224,7 @@ const AdminLoginPage = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.72, duration: 0.4, ease: EASE.smooth }}
           >
-            Development testing only. Do not use these credentials in production.
+            Sign in with an administrator account configured in Supabase. Demo credentials are not enabled.
           </motion.p>
 
           <motion.div
