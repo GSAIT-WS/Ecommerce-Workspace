@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, MessageCircle, Phone, Mail } from "lucide-react";
+import { ArrowLeft, MessageCircle, Phone, Mail, MapPin } from "lucide-react";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -84,6 +85,15 @@ const HelpCenterPage = () => {
                 </span>
               </a>
             </Button>
+          </div>
+
+          {/* Address */}
+          <div className="mb-6 flex items-start gap-3 rounded-xl bg-card p-4 shadow-sm">
+            <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            <div className="min-w-0">
+              <h2 className="mb-1 text-sm font-semibold">Our Address</h2>
+              <CompanyAddress className="text-sm text-muted-foreground" nameClassName="text-foreground" />
+            </div>
           </div>
 
           {/* FAQs */}

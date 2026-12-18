@@ -9,6 +9,7 @@
  *   E2E_TEST_EMAIL=you@example.com E2E_TEST_PASSWORD='secret' npm run create-test-user
  *   node scripts/create-ecommerce-test-user.mjs --email you@example.com --password secret
  *   node scripts/create-ecommerce-test-user.mjs --delete --email old@example.com
+ *   npm run create-admin-user -- --email admin@example.com
  */
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,11 +22,15 @@ const packageRoot = join(__dirname, "..");
 const maybeNested = join(packageRoot, "crunchx-healthy-home");
 
 function parseCliArgs(argv) {
-  const out = { delete: false };
+  const out = { delete: false, admin: false };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--delete") {
       out.delete = true;
+      continue;
+    }
+    if (a === "--admin") {
+      out.admin = true;
       continue;
     }
     if (a === "--email" && argv[i + 1]) {
@@ -103,6 +108,18 @@ const env = loadEnv();
 const url = (env.VITE_SUPABASE_URL || env.SUPABASE_URL || "").trim();
 const serviceKey = (env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 const anonKey = (env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY || "").trim();
+const cli = parseCliArgs(process.argv);
+
+if (cli.admin && !cli.email) {
+  console.error("Creating an admin user requires --email <admin-email>.");
+  process.exit(1);
+}
+if (cli.admin && !serviceKey) {
+  console.error(
+    "Creating an admin user requires SUPABASE_SERVICE_ROLE_KEY in .env (Dashboard → Settings → API)."
+  );
+  process.exit(1);
+}
 
 if (!url || (!serviceKey && !anonKey)) {
   console.error(
@@ -114,7 +131,6 @@ if (!url || (!serviceKey && !anonKey)) {
   process.exit(1);
 }
 
-const cli = parseCliArgs(process.argv);
 const DEFAULT_TEST_EMAIL = "ecommerce-test@purvita.in";
 const TEST_EMAIL = (
   cli.email ||
@@ -128,11 +144,17 @@ const TEST_EMAIL = (
 const password = (() => {
   const fromCli = cli.password?.trim();
   if (fromCli) return fromCli;
-  const fromEnv =
-    process.env.E2E_TEST_PASSWORD?.trim() || env.E2E_TEST_PASSWORD?.trim();
+  const fromEnv = cli.admin
+    ? process.env.ADMIN_PASSWORD?.trim() || env.ADMIN_PASSWORD?.trim()
+    : process.env.E2E_TEST_PASSWORD?.trim() || env.E2E_TEST_PASSWORD?.trim();
   if (fromEnv) return fromEnv;
   return randomPassword();
 })();
+
+if (cli.admin && password.length < 12) {
+  console.error("Administrator passwords must be at least 12 characters.");
+  process.exit(1);
+}
 
 if (cli.delete) {
   const delEmail = (cli.email || "").trim().toLowerCase();
@@ -169,17 +191,28 @@ if (serviceKey) {
   const supabase = createClient(url, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+  const userMetadata = cli.admin
+    ? { display_name: "PURVITA Administrator" }
+    : { display_name: "E2E Test Customer" };
+  const appMetadata = cli.admin
+    ? { user_type: "ecommerce_admin", role: "admin" }
+    : { user_type: "ecommerce_customer" };
 
   const { data: created, error: createErr } = await supabase.auth.admin.createUser({
     email: TEST_EMAIL,
     password,
     email_confirm: true,
-    user_metadata: { display_name: "E2E Test Customer" },
-    app_metadata: { user_type: "ecommerce_customer" },
+    user_metadata: userMetadata,
+    app_metadata: appMetadata,
   });
 
   if (!createErr && created?.user) {
-    printSuccess("Created Supabase Auth user (customer profile is created by DB trigger on signup).", password);
+    printSuccess(
+      cli.admin
+        ? "Created Supabase administrator account."
+        : "Created Supabase Auth user (customer profile is created by DB trigger on signup).",
+      password
+    );
     process.exit(0);
   }
 
@@ -214,7 +247,9 @@ if (serviceKey) {
   const { error: updErr } = await supabase.auth.admin.updateUserById(existing.id, {
     password,
     email_confirm: true,
-    app_metadata: { user_type: "ecommerce_customer" },
+    app_metadata: cli.admin
+      ? { ...existing.app_metadata, ...appMetadata }
+      : { user_type: "ecommerce_customer" },
   });
 
   if (updErr) {
@@ -222,7 +257,12 @@ if (serviceKey) {
     process.exit(1);
   }
 
-  printSuccess("Test user already existed; password was reset.", password);
+  printSuccess(
+    cli.admin
+      ? "Existing account promoted to administrator; password was reset."
+      : "Test user already existed; password was reset.",
+    password
+  );
   process.exit(0);
 }
 
@@ -267,5 +307,9 @@ function printSuccess(note, pw) {
   console.log("\n" + note + "\n");
   console.log("Email:    ", TEST_EMAIL);
   console.log("Password: ", pw);
-  console.log("\nUse these in Login → Internal / testing only.\n");
+  console.log(
+    cli.admin
+      ? "\nUse these in Admin Login. Store the generated password securely.\n"
+      : "\nUse these in Login → Internal / testing only.\n"
+  );
 }

@@ -31,12 +31,6 @@ const nutritionFilters = [
   { id: "multigrain", label: "Multigrain" },
 ];
 
-const ratingFilters = [
-  { id: "4-plus", label: "4★ & above" },
-  { id: "3-plus", label: "3★ & above" },
-  { id: "2-plus", label: "2★ & above" },
-];
-
 const packFilters = [
   { id: "single", label: "Single Pack" },
   { id: "bulk", label: "Bulk / Family Pack" },
@@ -95,26 +89,6 @@ const ProductFilters = ({ isOpen, onClose }: ProductFiltersProps) => {
             </h4>
             <div className="space-y-2">
               {nutritionFilters.map((filter) => (
-                <div key={filter.id} className="flex items-center space-x-2">
-                  <Checkbox id={filter.id} />
-                  <Label
-                    htmlFor={filter.id}
-                    className="font-body text-sm text-foreground cursor-pointer"
-                  >
-                    {filter.label}
-                  </Label>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Rating */}
-          <div className="space-y-3">
-            <h4 className="font-body text-sm font-semibold text-foreground">
-              Customer Rating
-            </h4>
-            <div className="space-y-2">
-              {ratingFilters.map((filter) => (
                 <div key={filter.id} className="flex items-center space-x-2">
                   <Checkbox id={filter.id} />
                   <Label

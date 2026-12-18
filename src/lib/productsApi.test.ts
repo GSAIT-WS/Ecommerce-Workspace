@@ -61,6 +61,10 @@ describe("mapApiProductToProduct", () => {
     expect(product).not.toHaveProperty("calories");
   });
 
+  it("never sets a hardcoded rating (ratings come only from real reviews)", () => {
+    expect(mapApiProductToProduct(baseRow)).not.toHaveProperty("rating");
+  });
+
   it("keeps neutral tags", () => {
     expect(mapApiProductToProduct({ ...baseRow, tags: ["Multigrain"] }).tag).toBe("Multigrain");
     expect(mapApiProductToProduct({ ...baseRow, tags: ["Protein Bars"] }).tag).toBe("Protein Bars");

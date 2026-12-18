@@ -2,6 +2,11 @@
 
 This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026) with the current implementation and notes corrections or adaptations.
 
+> **Status:** This is a historical blueprint comparison, not a statement that
+> every described flow is implemented. For the current independent PURVITA
+> backend and the safe inventory migration plan, see
+> [BACKEND_INTEGRATION_STATUS.md](BACKEND_INTEGRATION_STATUS.md).
+
 ## Implementation Stack vs Blueprint
 
 | Aspect | Blueprint | This Repo |
@@ -30,9 +35,8 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 ### Corrections / clarifications to the plan
 
 1. **Stock**  
-   Blueprint: *"Stock reserved at order creation"* and *"Atomic stock decrement"* using **products.stock_quantity**.  
-   The current ecommerce checkout reads inventory from `ecommerce.stock_levels`; this repository does not implement a local inventory reservation or decrement workflow.
-   **Concurrency:** Use `SELECT ... FOR UPDATE` (or atomic `UPDATE ... WHERE stock_quantity >= qty RETURNING ...`) in the same transaction as order creation to avoid race conditions.
+   Blueprint target: reserve stock at order creation and decrement atomically.
+   The current checkout checks `ecommerce.stock_levels.available_quantity`, but does not reserve or decrement stock. PURVITA must own this workflow; reconcile existing quantities before treating them as opening balances. The target transaction and additive migration sequence are documented in [BACKEND_INTEGRATION_STATUS.md](BACKEND_INTEGRATION_STATUS.md).
 
 2. **Order status**  
    Blueprint: `pending → confirmed → processing → shipped → delivered` (and `cancelled`).  
@@ -40,7 +44,7 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 
 3. **Cart model**  
    Blueprint has **cart_items** keyed by **user_id** only (no `cart` table, no `cart_id`).  
-   Place-order flow: load cart by **user_id**, get product prices from **products** at order time, then create **orders** + **order_items**, decrement **products.stock_quantity**, clear **cart_items** for that user.
+   Blueprint proposal: load cart by **user_id**, price products at order time, then create **orders** + **order_items** and clear the cart in one transaction. Atomic inventory reservation is not currently implemented.
 
 4. **Discount at order**  
    Blueprint: **orders.discount_type** = `none` | `bulk` | `combo`; **orders.discount_amount** = applied value.  
@@ -48,7 +52,7 @@ This document aligns the **PURVITA Architecture Blueprint** (Lovable, March 2026
 
 5. **Payment**  
    Blueprint: order created with **payment_status** = `pending`; payment gateway returns client_secret; webhook sets **payment_status** = `paid` / `failed` and restores stock on failure.  
-   Edge Functions create the order and return it; payment flow (intent + webhook) is implemented separately.
+   The payment intent/webhook endpoints exist, but the current failed-payment path does not release stock in PURVITA's database. Stock release is a required future transactional change.
 
 ---
 
@@ -89,5 +93,5 @@ Use **place-order** and the public schema for blueprint-aligned behavior. Use **
 
 ## Summary
 
-- **Backend plan** is followed for data model, stock handling, order lifecycle, and API contracts.  
-- **Edits to the plan:** (1) Stock in **products.stock_quantity** with atomic updates; (2) Cart is **user_id**-scoped **cart_items**; (3) Order status uses **processing** (not only **packed**); (4) Implementation uses Supabase Edge Functions and RPCs instead of Express/Prisma.
+- The repository uses Supabase Edge Functions and PostgreSQL RPCs rather than Express/Prisma.
+- This blueprint is not proof that its proposed stock handling or other contracts are implemented. The current stock reservation gap and PURVITA-owned target architecture are tracked in [BACKEND_INTEGRATION_STATUS.md](BACKEND_INTEGRATION_STATUS.md).

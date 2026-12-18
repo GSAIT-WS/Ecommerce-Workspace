@@ -6,18 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/components/ui/sonner";
 
+import { isComingSoonProduct } from "@/lib/productSections";
 interface ProductCardProps {
   id?: string;
   name: string;
   tag: string;
   price: number;
   originalPrice?: number;
-  rating: number;
   image: string;
   badgeLabel?: string;
+  /**
+   * Covers the image with a highlighted "Coming soon" label and disables
+   * buying. Defaults to the product's section (jars and combos).
+   */
+  comingSoon?: boolean;
 }
 
-const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLabel }: ProductCardProps) => {
+const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLabel, comingSoon: comingSoonProp }: ProductCardProps) => {
+  const comingSoon = comingSoonProp ?? isComingSoonProduct(name);
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
   const displayBadge = badgeLabel ?? tag;
@@ -29,6 +35,7 @@ const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLa
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (comingSoon) return;
     addToCart({ id, name, tag, price, originalPrice, image });
     toast.success("Added to cart ✓");
     setAdded(true);
@@ -57,6 +64,14 @@ const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLa
           className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-white/15"
           aria-hidden
         />
+
+        {comingSoon && (
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-cream/80 backdrop-blur-[2px] dark:bg-surface-cream/90">
+            <span className="rounded-full bg-accent px-4 py-2 font-body text-sm font-bold uppercase tracking-[0.14em] text-accent-foreground shadow-md ring-1 ring-inset ring-white/35">
+              Coming soon
+            </span>
+          </div>
+        )}
 
         <Badge className="absolute left-3 top-3 rounded-full border border-border/70 bg-card/90 px-2.5 py-1 font-body text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm backdrop-blur-sm">
           {displayBadge}
@@ -87,6 +102,20 @@ const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLa
             )}
           </div>
 
+          {comingSoon ? (
+            <div className="border-t border-border/60 pt-3">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="w-full rounded-full px-3"
+                disabled
+                aria-label={`${name} is coming soon`}
+              >
+                <span className="text-sm">Coming soon</span>
+              </Button>
+            </div>
+          ) : (
           <div className="flex flex-col gap-2 border-t border-border/60 pt-3 sm:flex-row">
             <Button
               type="button"
@@ -119,6 +148,7 @@ const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLa
               <span className="text-sm">Buy</span>
             </Button>
           </div>
+          )}
         </div>
       </div>
     </Link>

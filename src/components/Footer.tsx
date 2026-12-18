@@ -1,6 +1,7 @@
 import { Instagram, Facebook, Twitter, Youtube } from "lucide-react";
 import Reveal from "@/components/motion/Reveal";
 import logoCream from "@/assets/logo-cream.png";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const socialLinks = [
   { icon: Instagram, href: "https://instagram.com/purvita", label: "PURVITA on Instagram" },
@@ -112,6 +113,10 @@ const Footer = () => (
           >
             admin@purvita.in
           </a>
+          <CompanyAddress
+            className="mt-4 font-body text-sm text-brand-cream/65"
+            nameClassName="text-brand-cream/85"
+          />
         </div>
       </div>
 

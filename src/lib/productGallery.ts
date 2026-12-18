@@ -1,3 +1,4 @@
+import type { ExtraProductImage } from "@/data/productExtraImages";
 import type { LabelImage, LabelView } from "@/data/productRegulatoryInfo";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "./productImagePlaceholder";
 
@@ -11,6 +12,8 @@ export interface GalleryImage {
   alt: string;
   /** True for pack/label photos, which are shown uncropped so text stays legible. */
   isLabel: boolean;
+  /** CSS object-position used when the photo is cropped to the square frame. */
+  position?: string;
 }
 
 export const GALLERY_VIEW_LABELS: Record<GalleryView, string> = {
@@ -50,16 +53,24 @@ export function buildProductGallery({
   primaryImage,
   galleryUrls = [],
   labelImages = [],
+  extraImages = [],
 }: {
   name: string;
   primaryImage?: string | null;
   galleryUrls?: string[];
   labelImages?: LabelImage[];
+  /** Extra frontend-bundled product photos, shown after the database ones. */
+  extraImages?: ExtraProductImage[];
 }): GalleryImage[] {
   const seen = new Set<string>();
   const out: GalleryImage[] = [];
 
-  const push = (url: string | null | undefined, view: GalleryView, alt?: string) => {
+  const push = (
+    url: string | null | undefined,
+    view: GalleryView,
+    alt?: string,
+    position?: string,
+  ) => {
     if (!url || url === PRODUCT_IMAGE_PLACEHOLDER || seen.has(url)) return;
     seen.add(url);
     const label = GALLERY_VIEW_LABELS[view];
@@ -69,6 +80,7 @@ export function buildProductGallery({
       label,
       alt: alt ?? (view === "product" ? name : `${name} – ${label.toLowerCase()}`),
       isLabel: view !== "product",
+      ...(position ? { position } : {}),
     });
   };
 
@@ -80,6 +92,7 @@ export function buildProductGallery({
   if (front) push(front.url, "front", front.alt);
   push(primaryImage, "product");
   galleryUrls.forEach((url) => push(url, "product"));
+  extraImages.forEach((img) => push(img.url, img.view ?? "product", img.alt, img.position));
   sortedLabels.forEach((img) => push(img.url, img.view, img.alt));
 
   if (out.length === 0) {

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Star, ShoppingCart, Check } from "lucide-react";
+import { ShoppingCart, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useCart } from "@/context/CartContext";
 import { toast } from "@/components/ui/sonner";
+import { isComingSoonProduct } from "@/lib/productSections";
 
 interface ProductListCardProps {
   id?: string;
@@ -12,7 +13,6 @@ interface ProductListCardProps {
   tag: string;
   price: number;
   originalPrice?: number;
-  rating: number;
   image: string;
 }
 
@@ -22,14 +22,15 @@ const ProductListCard = ({
   tag,
   price,
   originalPrice,
-  rating,
   image,
 }: ProductListCardProps) => {
   const { addToCart } = useCart();
   const [added, setAdded] = useState(false);
+  const comingSoon = isComingSoonProduct(name);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (comingSoon) return;
     addToCart({ id, name, tag, price, originalPrice, image });
     toast.success("Added to cart ✓");
     setAdded(true);
@@ -68,26 +69,9 @@ const ProductListCard = ({
           <h3 className="mb-1.5 font-display text-base font-bold tracking-[-0.02em] text-foreground transition-colors duration-300 group-hover:text-primary md:text-lg">
             {name}
           </h3>
-          
-          {/* Rating */}
-          <div className="mb-2 flex items-center gap-1">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                className={`h-3.5 w-3.5 ${
-                  i < Math.floor(rating)
-                    ? "fill-primary text-primary"
-                    : "fill-muted text-muted-foreground/25"
-                }`}
-              />
-            ))}
-            <span className="ml-1 font-body text-sm text-muted-foreground">
-              {rating.toFixed(1)}
-            </span>
-          </div>
 
-          {/* Product facts (nutrition, diet, pack size ...) must only come from
-              real product / label data, never hardcoded or estimated. */}
+          {/* Product facts (rating, nutrition, diet, pack size ...) must only come
+              from real reviews / label data, never hardcoded or estimated. */}
         </div>
 
         {/* Price & Action */}
@@ -107,6 +91,11 @@ const ProductListCard = ({
               </span>
             )}
           </div>
+          {comingSoon ? (
+            <Button size="sm" variant="outline" className="w-full rounded-full px-4 sm:w-auto" disabled>
+              <span className="text-sm">Coming soon</span>
+            </Button>
+          ) : (
           <div className="flex w-full gap-2 sm:w-auto">
             <Button
               size="sm"
@@ -134,6 +123,7 @@ const ProductListCard = ({
               <span className="text-sm">Buy</span>
             </Button>
           </div>
+          )}
         </div>
       </div>
     </Link>

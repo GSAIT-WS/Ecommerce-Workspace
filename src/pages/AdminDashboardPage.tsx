@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import {
   Activity, AlertTriangle, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown,
   CircleDollarSign, CreditCard, LayoutDashboard, LogOut, Menu, Package, Pencil,
@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/select";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/lib/supabaseClient";
+import { ADMIN_AUTH_KEY, isDevAdminSession } from "@/lib/adminDemoAuth";
 import logo from "@/assets/logo-trimmed.png";
 import {
   adminCustomers, adminNotifications, adminOrders, adminPayments, adminProducts,
@@ -49,7 +50,6 @@ import {
   type AdminProfile,
 } from "@/pages/admin/AdminProfilePages";
 
-const ADMIN_AUTH_KEY = "purvita_admin_authenticated";
 const initialAdminProfile: AdminProfile = { name: "Admin", phone: "", avatar: null };
 const adminProfileRouteTitles: Record<string, string> = {
   "/admin-dashboard/profile": "My Profile",
@@ -139,6 +139,23 @@ function SearchBox({ value, onChange, placeholder = "Search..." }: {
   );
 }
 
+function ClearFiltersButton({ onClick, disabled }: {
+  onClick: () => void; disabled: boolean;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="shrink-0 rounded-xl"
+      onClick={onClick}
+      disabled={disabled}
+    >
+      Clear filters
+    </Button>
+  );
+}
+
 function FilterSelect({ value, onChange, options, label }: {
   value: string; onChange: (value: string) => void; options: string[]; label: string;
 }) {
@@ -219,6 +236,7 @@ function OrdersPage({ dataSource }: { dataSource: AdminOrderDataSource }) {
   const [details, setDetails] = useState<AdminOrderDetail | null>(null);
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
   const pageSize = normalizeAdminOrderPageParams().limit;
 
   useEffect(() => {
@@ -270,6 +288,9 @@ function OrdersPage({ dataSource }: { dataSource: AdminOrderDataSource }) {
     setPage({ ...page, items: page.items.map((order) => order.id === selected.id ? updated : order) });
     setSelected(updated);
     setDetails((current) => current ? { ...current, status: next } : current);
+    setStatusMessage(
+      `Demo order status changed to ${formatAdminOrderStatus(next)}. This change is local and is not saved.`,
+    );
   };
 
   const closeDetails = () => {
@@ -281,11 +302,89 @@ function OrdersPage({ dataSource }: { dataSource: AdminOrderDataSource }) {
     <>
       <PageHeading eyebrow="Fulfillment · demo data" title="Orders & Tracking" description="Preview orders through the admin order data interface. Records are demo data, not live customer orders." />
       <Panel>
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"><SearchBox value={search} onChange={setSearch} placeholder="Search order or customer" /><FilterSelect label="Filter orders by status" value={status} onChange={setStatus} options={["All statuses", ...orderStatuses]} /></div>
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SearchBox value={search} onChange={(value) => { setSearch(value); setPageIndex(0); }} placeholder="Search order or customer" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <FilterSelect label="Filter orders by status" value={status} onChange={(value) => { setStatus(value); setPageIndex(0); }} options={["All statuses", ...orderStatuses]} />
+            <ClearFiltersButton
+              onClick={() => { setSearch(""); setStatus("All statuses"); setPageIndex(0); }}
+              disabled={!search && status === "All statuses"}
+            />
+          </div>
+        </div>
         {loading ? <EmptyState title="Loading demo orders…" /> : error ? <div role="alert" className="py-8 text-center text-sm text-destructive"><p>{error}</p><Button variant="outline" className="mt-3 rounded-xl" onClick={() => setReloadVersion((value) => value + 1)}>Retry</Button></div> : visible.length ? <TableFrame><TableHead><th className="px-3 py-3">Order ID / Date</th><th className="px-3 py-3">Customer</th><th className="px-3 py-3">Items</th><th className="px-3 py-3">Total</th><th className="px-3 py-3">Payment</th><th className="px-3 py-3">Order status</th><th className="px-3 py-3">Details</th></TableHead><tbody>{visible.map((order) => <tr key={order.id} className="border-b border-border/70 last:border-0"><Cell><p className="font-semibold">{order.order_number}</p><p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p></Cell><Cell><p>{order.customer.full_name}</p><p className="text-xs text-muted-foreground">{order.customer.email ?? "Email not available"}</p></Cell><Cell className="max-w-48 truncate">{order.items_summary || "No item details"}</Cell><Cell className="font-semibold">{currency(order.total_amount)}</Cell><Cell><StatusPill value={formatAdminPaymentStatus(order.payment_status)} /></Cell><Cell><StatusPill value={formatAdminOrderStatus(order.status)} /></Cell><Cell><Button variant="outline" size="sm" className="rounded-lg" onClick={() => void openDetails(order)}>View</Button></Cell></tr>)}</tbody></TableFrame> : <EmptyState title={page?.total ? "No orders on this page match your search." : "No orders are available."} />}
         {!loading && !error && page && page.total > 0 && <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground"><span>Showing {page.offset + 1}–{page.offset + page.items.length} of {page.total}</span><div className="flex gap-2"><Button variant="outline" size="sm" className="rounded-lg" disabled={pageIndex === 0} onClick={() => setPageIndex((index) => Math.max(0, index - 1))}>Previous</Button><Button variant="outline" size="sm" className="rounded-lg" disabled={page.offset + page.items.length >= page.total} onClick={() => setPageIndex((index) => index + 1)}>Next</Button></div></div>}
       </Panel>
-      <Dialog open={!!selected} onOpenChange={(open) => !open && closeDetails()}><DialogContent className="admin-dialog max-h-[90vh] overflow-y-auto rounded-2xl border-border/80 bg-card shadow-card-elevated sm:max-w-xl sm:rounded-2xl"><DialogHeader><DialogTitle>Order {selected?.order_number}</DialogTitle><DialogDescription>Demo order detail · status changes are local to this preview.</DialogDescription></DialogHeader>{selected && <div className="space-y-4 text-sm"><div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/50 p-4"><div><p className="text-xs text-muted-foreground">Customer</p><p className="font-semibold">{selected.customer.full_name}</p><p>{selected.customer.email ?? "Email not available"}</p></div><div><p className="text-xs text-muted-foreground">Order total</p><p className="font-semibold">{currency(selected.total_amount)}</p><p>{new Date(selected.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p></div></div>{detailsLoading ? <p className="text-muted-foreground">Loading order details…</p> : detailsError ? <p role="alert" className="text-destructive">{detailsError}</p> : <div><p className="text-xs text-muted-foreground">Items</p>{details?.items.length ? <ul className="mt-1 space-y-1">{details.items.map((item) => <li key={item.id} className="font-medium">{item.name_snapshot} × {item.quantity} · {currency(item.line_total)}</li>)}</ul> : <p className="mt-1 font-medium">{selected.items_summary || "No item details available."}</p>}</div>}<div className="space-y-1.5"><Label htmlFor="order-status">Update order status (demo)</Label><Select value={selected.status} onValueChange={(value) => updateStatus(value as AdminOrderStatus)}><SelectTrigger id="order-status" className="rounded-xl border-border/90 bg-card/80 shadow-sm focus:ring-primary/20"><SelectValue /></SelectTrigger><SelectContent className="admin-dialog rounded-xl border-border/80 shadow-card-elevated">{orderStatuses.map((item) => <SelectItem key={item} value={item} className="rounded-lg focus:bg-surface-purple focus:text-primary">{formatAdminOrderStatus(item)}</SelectItem>)}</SelectContent></Select></div><div className="rounded-xl border border-dashed border-border p-4"><p className="mb-1 font-semibold">Tracking information · demo placeholder</p><p className="text-muted-foreground">Tracking information is not included in this order data preview.</p></div><p>Payment: <StatusPill value={formatAdminPaymentStatus(selected.payment_status)} /></p></div>}<DialogFooter><Button variant="outline" className="rounded-xl" onClick={closeDetails}>Close</Button></DialogFooter></DialogContent></Dialog>
+      <Dialog open={!!selected} onOpenChange={(open) => !open && closeDetails()}>
+        <DialogContent className="admin-dialog max-h-[90vh] overflow-y-auto rounded-2xl border-border/80 bg-card shadow-card-elevated sm:max-w-xl sm:rounded-2xl">
+          <DialogHeader>
+            <DialogTitle>Order {selected?.order_number}</DialogTitle>
+            <DialogDescription>Demo order detail · status changes are local to this preview.</DialogDescription>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4 text-sm">
+              <div className="grid grid-cols-2 gap-3 rounded-xl bg-muted/50 p-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">Customer</p>
+                  <p className="font-semibold">{selected.customer.full_name}</p>
+                  <p>{selected.customer.email ?? "Email not available"}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Order total</p>
+                  <p className="font-semibold">{currency(selected.total_amount)}</p>
+                  <p>{new Date(selected.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</p>
+                </div>
+              </div>
+              {detailsLoading ? (
+                <p className="text-muted-foreground">Loading order details…</p>
+              ) : detailsError ? (
+                <p role="alert" className="text-destructive">{detailsError}</p>
+              ) : (
+                <div>
+                  <p className="text-xs text-muted-foreground">Items</p>
+                  {details?.items.length ? (
+                    <ul className="mt-1 space-y-1">
+                      {details.items.map((item) => (
+                        <li key={item.id} className="font-medium">
+                          {item.name_snapshot} × {item.quantity} · {currency(item.line_total)}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 font-medium">{selected.items_summary || "No item details available."}</p>
+                  )}
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="order-status">Update order status (demo)</Label>
+                <Select value={selected.status} onValueChange={(value) => updateStatus(value as AdminOrderStatus)}>
+                  <SelectTrigger id="order-status" className="rounded-xl border-border/90 bg-card/80 shadow-sm focus:ring-primary/20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="admin-dialog rounded-xl border-border/80 shadow-card-elevated">
+                    {orderStatuses.map((item) => (
+                      <SelectItem key={item} value={item} className="rounded-lg focus:bg-surface-purple focus:text-primary">
+                        {formatAdminOrderStatus(item)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p role="status" aria-live="polite" aria-atomic="true" className="text-sm text-muted-foreground">
+                  {statusMessage}
+                </p>
+              </div>
+              <div className="rounded-xl border border-dashed border-border p-4">
+                <p className="mb-1 font-semibold">Tracking information · demo placeholder</p>
+                <p className="text-muted-foreground">Tracking information is not included in this order data preview.</p>
+              </div>
+              <p>Payment: <StatusPill value={formatAdminPaymentStatus(selected.payment_status)} /></p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" className="rounded-xl" onClick={closeDetails}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
@@ -293,6 +392,7 @@ function OrdersPage({ dataSource }: { dataSource: AdminOrderDataSource }) {
 function ProductsPage({ products, setProducts }: { products: AdminProduct[]; setProducts: (products: AdminProduct[]) => void }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
+  const [statusMessage, setStatusMessage] = useState("");
   const [editing, setEditing] = useState<AdminProduct | null>(null);
   const [preview, setPreview] = useState<AdminProduct | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<AdminProduct | null>(null);
@@ -307,18 +407,37 @@ function ProductsPage({ products, setProducts }: { products: AdminProduct[]; set
     const product: AdminProduct = { id: editing?.id ?? `PRD-${Date.now().toString().slice(-5)}`, name: draft.name.trim(), category: draft.category.trim(), price: Number(draft.price), stock: Number(draft.stock), image: editing?.image ?? adminProducts[0].image };
     if (editing) setProducts(products.map((item) => item.id === editing.id ? product : item));
     else setProducts([product, ...products]);
+    setStatusMessage(
+      editing
+        ? "Demo product updated locally. Changes are not saved to the database."
+        : "Demo product added locally. Changes are not saved to the database.",
+    );
     setFormOpen(false);
   };
   const remove = () => {
     if (!pendingRemoval) return;
+    const removedName = pendingRemoval.name;
     setProducts(products.filter((item) => item.id !== pendingRemoval.id));
     setPendingRemoval(null);
+    setStatusMessage(
+      `Demo product ${removedName} was removed locally. Changes are not saved to the database.`,
+    );
   };
   return (
     <>
       <PageHeading eyebrow="Catalog · demo data" title="Products" description="Manage the sample catalog. Changes are not saved to a database." actions={<Button className="rounded-xl" onClick={startAdd}><Plus className="mr-1 h-4 w-4" /> Add product</Button>} />
       <Panel>
-        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"><SearchBox value={search} onChange={setSearch} placeholder="Search products" /><FilterSelect label="Filter products by category" value={category} onChange={setCategory} options={categories} /></div>
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SearchBox value={search} onChange={setSearch} placeholder="Search products" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <FilterSelect label="Filter products by category" value={category} onChange={setCategory} options={categories} />
+            <ClearFiltersButton
+              onClick={() => { setSearch(""); setCategory("All categories"); }}
+              disabled={!search && category === "All categories"}
+            />
+          </div>
+        </div>
+        <p role="status" aria-live="polite" aria-atomic="true" className="mb-4 text-sm text-muted-foreground">{statusMessage}</p>
         {visible.length ? <TableFrame><TableHead><th className="px-3 py-3">Product</th><th className="px-3 py-3">Category</th><th className="px-3 py-3">Price</th><th className="px-3 py-3">Availability</th><th className="px-3 py-3">Actions</th></TableHead><tbody>{visible.map((product) => <tr key={product.id} className="border-b border-border/70 last:border-0"><Cell><button className="flex items-center gap-3 text-left" onClick={() => setPreview(product)}><img src={product.image} alt="" className="h-11 w-11 rounded-xl object-cover" /><span><span className="block font-semibold">{product.name}</span><span className="text-xs text-muted-foreground">{product.id}</span></span></button></Cell><Cell>{product.category}</Cell><Cell className="font-semibold">{currency(product.price)}</Cell><Cell><StatusPill value={product.stock <= 8 ? "Low stock" : "In stock"} /><p className="mt-1 text-xs text-muted-foreground">{product.stock} units</p></Cell><Cell><div className="flex gap-2"><Button variant="outline" size="sm" className="rounded-xl" onClick={() => startEdit(product)} aria-label={`Edit ${product.name}`}><Pencil className="h-4 w-4" /></Button><Button variant="ghost" size="sm" className="rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setPendingRemoval(product)} aria-label={`Delete ${product.name}`}><X className="h-4 w-4" /></Button></div></Cell></tr>)}</tbody></TableFrame> : <EmptyState title="No products match your filters." />}
       </Panel>
       <Dialog open={formOpen} onOpenChange={setFormOpen}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>{editing ? "Edit product" : "Add a product"}</DialogTitle><DialogDescription>Prototype-only catalog changes; no database is connected.</DialogDescription></DialogHeader><form id="product-form" onSubmit={saveProduct} className="space-y-4"><div><Label htmlFor="product-name">Product name</Label><Input id="product-name" required value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} className="mt-1 rounded-xl" /></div><div><Label htmlFor="product-category">Category</Label><Input id="product-category" required value={draft.category} onChange={(event) => setDraft({ ...draft, category: event.target.value })} className="mt-1 rounded-xl" /></div><div className="grid grid-cols-2 gap-3"><div><Label htmlFor="product-price">Price (₹)</Label><Input id="product-price" type="number" min="0" required value={draft.price} onChange={(event) => setDraft({ ...draft, price: event.target.value })} className="mt-1 rounded-xl" /></div><div><Label htmlFor="product-stock">Stock</Label><Input id="product-stock" type="number" min="0" required value={draft.stock} onChange={(event) => setDraft({ ...draft, stock: event.target.value })} className="mt-1 rounded-xl" /></div></div><div className="rounded-xl bg-muted/50 p-3 text-xs text-muted-foreground">Preview image uses a PURVITA sample product photo.</div></form><DialogFooter><Button variant="outline" className="rounded-xl" onClick={() => setFormOpen(false)}>Cancel</Button><Button form="product-form" type="submit" className="rounded-xl">{editing ? "Save changes" : "Add product"}</Button></DialogFooter></DialogContent></Dialog>
@@ -359,7 +478,71 @@ function CustomersPage() {
   const [selected, setSelected] = useState<(typeof adminCustomers)[number] | null>(null);
   const visible = adminCustomers.filter((person) => (filter === "All customers" || (filter === "Repeat customers" ? person.orders >= 6 : person.orders < 6)) && `${person.name} ${person.email} ${person.city}`.toLowerCase().includes(search.toLowerCase()));
   const history = selected ? adminOrders.filter((order) => order.customer === selected.name) : [];
-  return <><PageHeading eyebrow="People · mock data" title="Customers" description="Sample customer records only. No real customer data is connected." /><Panel><div className="mb-5 flex flex-col gap-3 lg:flex-row lg:justify-between"><SearchBox value={search} onChange={setSearch} placeholder="Search customers" /><FilterSelect label="Filter customers" value={filter} onChange={setFilter} options={["All customers", "Repeat customers", "New customers"]} /></div>{visible.length ? <TableFrame><TableHead><th className="px-3 py-3">Customer</th><th className="px-3 py-3">Location</th><th className="px-3 py-3">Total orders</th><th className="px-3 py-3">Total spending</th><th className="px-3 py-3">Details</th></TableHead><tbody>{visible.map((person) => <tr key={person.id} className="border-b border-border/70 last:border-0"><Cell><p className="font-semibold">{person.name}</p><p className="text-xs text-muted-foreground">{person.email}</p></Cell><Cell>{person.city}</Cell><Cell>{person.orders}</Cell><Cell className="font-semibold">{currency(person.spent)}</Cell><Cell><Button variant="outline" size="sm" className="rounded-lg" onClick={() => setSelected(person)}>View profile</Button></Cell></tr>)}</tbody></TableFrame> : <EmptyState title="No sample customers match your filters." />}</Panel><Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>{selected?.name}</DialogTitle><DialogDescription>Demo customer profile · {selected?.id}</DialogDescription></DialogHeader>{selected && <div className="space-y-4"><div className="rounded-xl bg-muted/50 p-4 text-sm"><p>{selected.email}</p><p className="text-muted-foreground">{selected.city} · {selected.orders} orders · {currency(selected.spent)} total spending</p></div><div><h3 className="mb-2 font-semibold">Sample order history</h3>{history.length ? <div className="space-y-2">{history.map((order) => <div key={order.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-sm"><span>{order.id}<span className="ml-2 text-xs text-muted-foreground">{order.date}</span></span><span className="font-semibold">{currency(order.total)}</span></div>)}</div> : <p className="text-sm text-muted-foreground">No sample orders in the visible demo history.</p>}</div></div>}<DialogFooter><Button variant="outline" className="rounded-xl" onClick={() => setSelected(null)}>Close</Button></DialogFooter></DialogContent></Dialog></>;
+  return (
+    <>
+      <PageHeading eyebrow="People · mock data" title="Customers" description="Sample customer records only. No real customer data is connected." />
+      <Panel>
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SearchBox value={search} onChange={setSearch} placeholder="Search customers" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <FilterSelect label="Filter customers" value={filter} onChange={setFilter} options={["All customers", "Repeat customers", "New customers"]} />
+            <ClearFiltersButton
+              onClick={() => { setSearch(""); setFilter("All customers"); }}
+              disabled={!search && filter === "All customers"}
+            />
+          </div>
+        </div>
+        {visible.length ? (
+          <TableFrame>
+            <TableHead>
+              <th className="px-3 py-3">Customer</th>
+              <th className="px-3 py-3">Location</th>
+              <th className="px-3 py-3">Total orders</th>
+              <th className="px-3 py-3">Total spending</th>
+              <th className="px-3 py-3">Details</th>
+            </TableHead>
+            <tbody>{visible.map((person) => (
+              <tr key={person.id} className="border-b border-border/70 last:border-0">
+                <Cell><p className="font-semibold">{person.name}</p><p className="text-xs text-muted-foreground">{person.email}</p></Cell>
+                <Cell>{person.city}</Cell>
+                <Cell>{person.orders}</Cell>
+                <Cell className="font-semibold">{currency(person.spent)}</Cell>
+                <Cell><Button variant="outline" size="sm" className="rounded-lg" onClick={() => setSelected(person)}>View profile</Button></Cell>
+              </tr>
+            ))}</tbody>
+          </TableFrame>
+        ) : <EmptyState title="No sample customers match your filters." />}
+      </Panel>
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="admin-dialog">
+          <DialogHeader>
+            <DialogTitle>{selected?.name}</DialogTitle>
+            <DialogDescription>Demo customer profile · {selected?.id}</DialogDescription>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4">
+              <div className="rounded-xl bg-muted/50 p-4 text-sm">
+                <p>{selected.email}</p>
+                <p className="text-muted-foreground">{selected.city} · {selected.orders} orders · {currency(selected.spent)} total spending</p>
+              </div>
+              <div>
+                <h3 className="mb-2 font-semibold">Sample order history</h3>
+                {history.length ? (
+                  <div className="space-y-2">{history.map((order) => (
+                    <div key={order.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
+                      <span>{order.id}<span className="ml-2 text-xs text-muted-foreground">{order.date}</span></span>
+                      <span className="font-semibold">{currency(order.total)}</span>
+                    </div>
+                  ))}</div>
+                ) : <p className="text-sm text-muted-foreground">No sample orders in the visible demo history.</p>}
+              </div>
+            </div>
+          )}
+          <DialogFooter><Button variant="outline" className="rounded-xl" onClick={() => setSelected(null)}>Close</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 function PaymentsPage() {
@@ -367,7 +550,64 @@ function PaymentsPage() {
   const [filter, setFilter] = useState("All statuses");
   const [selected, setSelected] = useState<(typeof adminPayments)[number] | null>(null);
   const visible = adminPayments.filter((payment) => (filter === "All statuses" || payment.status === filter) && `${payment.id} ${payment.orderId}`.toLowerCase().includes(search.toLowerCase()));
-  return <><PageHeading eyebrow="Transactions · demo data" title="Payments" description="Mock transaction records for prototype review. No payment gateway is connected." /><Panel><div className="mb-5 flex flex-col gap-3 lg:flex-row lg:justify-between"><SearchBox value={search} onChange={setSearch} placeholder="Search transaction or order" /><FilterSelect label="Filter payment status" value={filter} onChange={setFilter} options={["All statuses", "Paid", "Pending", "Refunded"]} /></div>{visible.length ? <TableFrame><TableHead><th className="px-3 py-3">Transaction ID</th><th className="px-3 py-3">Order ID</th><th className="px-3 py-3">Amount</th><th className="px-3 py-3">Date</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Details</th></TableHead><tbody>{visible.map((payment) => <tr key={payment.id} className="border-b border-border/70 last:border-0"><Cell className="font-semibold">{payment.id}</Cell><Cell>{payment.orderId}</Cell><Cell>{currency(payment.amount)}</Cell><Cell>{payment.date}</Cell><Cell><StatusPill value={payment.status} /></Cell><Cell><Button variant="outline" size="sm" className="rounded-lg" onClick={() => setSelected(payment)}>View</Button></Cell></tr>)}</tbody></TableFrame> : <EmptyState title="No sample transactions match your filters." />}</Panel><Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}><DialogContent className="admin-dialog"><DialogHeader><DialogTitle>Transaction detail</DialogTitle><DialogDescription>Mock payment record · not a live gateway transaction.</DialogDescription></DialogHeader>{selected && <div className="space-y-3 rounded-xl bg-muted/50 p-4 text-sm"><p><span className="text-muted-foreground">Transaction:</span> {selected.id}</p><p><span className="text-muted-foreground">Order:</span> {selected.orderId}</p><p><span className="text-muted-foreground">Amount:</span> {currency(selected.amount)}</p><p><span className="text-muted-foreground">Date:</span> {selected.date}</p><p><span className="text-muted-foreground">Method:</span> {selected.method}</p><p><span className="text-muted-foreground">Status:</span> <StatusPill value={selected.status} /></p></div>}<DialogFooter><Button variant="outline" className="rounded-xl" onClick={() => setSelected(null)}>Close</Button></DialogFooter></DialogContent></Dialog></>;
+  return (
+    <>
+      <PageHeading eyebrow="Transactions · demo data" title="Payments" description="Mock transaction records for prototype review. No payment gateway is connected." />
+      <Panel>
+        <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SearchBox value={search} onChange={setSearch} placeholder="Search transaction or order" />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <FilterSelect label="Filter payment status" value={filter} onChange={setFilter} options={["All statuses", "Paid", "Pending", "Refunded"]} />
+            <ClearFiltersButton
+              onClick={() => { setSearch(""); setFilter("All statuses"); }}
+              disabled={!search && filter === "All statuses"}
+            />
+          </div>
+        </div>
+        {visible.length ? (
+          <TableFrame>
+            <TableHead>
+              <th className="px-3 py-3">Transaction ID</th>
+              <th className="px-3 py-3">Order ID</th>
+              <th className="px-3 py-3">Amount</th>
+              <th className="px-3 py-3">Date</th>
+              <th className="px-3 py-3">Status</th>
+              <th className="px-3 py-3">Details</th>
+            </TableHead>
+            <tbody>{visible.map((payment) => (
+              <tr key={payment.id} className="border-b border-border/70 last:border-0">
+                <Cell className="font-semibold">{payment.id}</Cell>
+                <Cell>{payment.orderId}</Cell>
+                <Cell>{currency(payment.amount)}</Cell>
+                <Cell>{payment.date}</Cell>
+                <Cell><StatusPill value={payment.status} /></Cell>
+                <Cell><Button variant="outline" size="sm" className="rounded-lg" onClick={() => setSelected(payment)}>View</Button></Cell>
+              </tr>
+            ))}</tbody>
+          </TableFrame>
+        ) : <EmptyState title="No sample transactions match your filters." />}
+      </Panel>
+      <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
+        <DialogContent className="admin-dialog">
+          <DialogHeader>
+            <DialogTitle>Transaction detail</DialogTitle>
+            <DialogDescription>Mock payment record · not a live gateway transaction.</DialogDescription>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-3 rounded-xl bg-muted/50 p-4 text-sm">
+              <p><span className="text-muted-foreground">Transaction:</span> {selected.id}</p>
+              <p><span className="text-muted-foreground">Order:</span> {selected.orderId}</p>
+              <p><span className="text-muted-foreground">Amount:</span> {currency(selected.amount)}</p>
+              <p><span className="text-muted-foreground">Date:</span> {selected.date}</p>
+              <p><span className="text-muted-foreground">Method:</span> {selected.method}</p>
+              <p><span className="text-muted-foreground">Status:</span> <StatusPill value={selected.status} /></p>
+            </div>
+          )}
+          <DialogFooter><Button variant="outline" className="rounded-xl" onClick={() => setSelected(null)}>Close</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }
 
 function NotificationsPage({ notifications, setNotifications }: {
@@ -394,6 +634,7 @@ const AdminDashboardPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const [products, setProducts] = useState(() => adminProducts.map((item) => ({ ...item })));
   const [orders, setOrders] = useState(() => adminOrders.map((item) => ({ ...item })));
   const [notifications, setNotifications] = useState(() => adminNotifications.map((item) => ({ ...item })));
@@ -410,6 +651,11 @@ const AdminDashboardPage = () => {
   useEffect(() => {
     let cancelled = false;
     const verifyAdmin = async () => {
+      if (isDevAdminSession()) {
+        if (!cancelled) setAdminAuthorized(true);
+        return;
+      }
+
       if (sessionStorage.getItem(ADMIN_AUTH_KEY) !== "1") {
         if (!cancelled) setAdminAuthorized(false);
         return;
@@ -438,8 +684,21 @@ const AdminDashboardPage = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMobileNavOpen(false);
+      mobileMenuTriggerRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileNavOpen]);
+
   const logout = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (!isDevAdminSession()) await supabase.auth.signOut();
     sessionStorage.removeItem(ADMIN_AUTH_KEY);
     navigate("/admin-login", { replace: true });
   }, [navigate]);
@@ -476,7 +735,7 @@ const AdminDashboardPage = () => {
       </Link>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-6"><p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-muted-foreground">Workspace</p><nav className="space-y-1">{navItems.map((item) => {
         const isActive = activeItem.path === item.path;
-        return <Link key={item.path} to={item.path} onClick={() => setMobileNavOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-surface-purple text-primary shadow-sm" : "text-foreground/70 hover:bg-muted hover:text-primary"}`}><item.icon className="h-4 w-4 shrink-0" /><span className="truncate">{item.title}</span>{item.title === "Notifications" && unreadNotifications > 0 && <span className="ml-auto rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">{unreadNotifications}</span>}</Link>;
+        return <Link key={item.path} to={item.path} onClick={() => setMobileNavOpen(false)} aria-current={isActive ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-surface-purple text-primary shadow-sm" : "text-foreground/70 hover:bg-muted hover:text-primary"}`}><item.icon className="h-4 w-4 shrink-0" /><span className="truncate">{item.title}</span>{item.title === "Notifications" && unreadNotifications > 0 && <span className="ml-auto rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">{unreadNotifications}</span>}</Link>;
       })}</nav></div>
       <div className="shrink-0 border-t border-border/70 bg-card p-4"><div className="mb-3 rounded-xl border border-border bg-surface-cream/60 p-3"><p className="text-xs font-semibold">Demo mode</p><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">All dashboard records are sample data held in this browser session.</p></div><button onClick={logout} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground/70 transition hover:bg-muted hover:text-primary"><LogOut className="h-4 w-4" />Logout</button></div>
     </div>
@@ -484,11 +743,11 @@ const AdminDashboardPage = () => {
   return (
     <div className="admin-shell min-h-screen bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden h-dvh w-64 flex-col overflow-y-auto overscroll-contain border-r border-border/80 bg-card lg:flex">{sidebar}</aside>
-      {mobileNavOpen && <div className="fixed inset-0 z-50 lg:hidden"><button aria-label="Close navigation" className="absolute inset-0 bg-foreground/40" onClick={() => setMobileNavOpen(false)} /><aside className="absolute inset-y-0 left-0 h-dvh max-h-dvh w-[min(19rem,85vw)] overflow-y-auto overscroll-contain border-r border-border bg-card shadow-2xl">{sidebar}</aside></div>}
+      {mobileNavOpen && <div className="fixed inset-0 z-50 lg:hidden"><button aria-label="Close navigation" className="absolute inset-0 bg-foreground/40" onClick={() => setMobileNavOpen(false)} /><aside id="admin-mobile-nav" aria-label="Admin navigation" className="absolute inset-y-0 left-0 h-dvh max-h-dvh w-[min(19rem,85vw)] overflow-y-auto overscroll-contain border-r border-border bg-card shadow-2xl">{sidebar}</aside></div>}
       <div className="min-h-screen min-w-0 lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-border/80 bg-background/90 backdrop-blur-xl">
           <div className="flex min-h-16 min-w-0 items-center justify-between gap-2 px-3 py-2 sm:px-7">
-            <div className="flex min-w-0 items-center gap-3"><Button variant="ghost" size="icon" className="shrink-0 lg:hidden" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><Menu className="h-5 w-5" /></Button><div className="min-w-0"><p className="truncate text-sm font-bold">{activeItem.title}</p><p className="hidden truncate text-[11px] text-muted-foreground sm:block">PURVITA · Admin workspace / {activeItem.title}</p></div></div>
+            <div className="flex min-w-0 items-center gap-3"><Button ref={mobileMenuTriggerRef} variant="ghost" size="icon" className="shrink-0 lg:hidden" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation" aria-expanded={mobileNavOpen} aria-controls="admin-mobile-nav"><Menu className="h-5 w-5" /></Button><div className="min-w-0"><p className="truncate text-sm font-bold">{activeItem.title}</p><p className="hidden truncate text-[11px] text-muted-foreground sm:block">PURVITA · Admin workspace / {activeItem.title}</p></div></div>
             <div className="flex min-w-0 items-center gap-1 sm:gap-3"><span className="hidden rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-bold text-primary sm:inline-flex">SAMPLE DATA</span><Link to="/admin-dashboard/notifications" aria-label={`${unreadNotifications} unread sample notifications`} className="relative rounded-full p-2 text-muted-foreground transition hover:bg-muted"><Bell className="h-5 w-5" />{unreadNotifications > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive" />}</Link><DropdownMenu><DropdownMenuTrigger asChild><button type="button" aria-label="Open admin profile menu" className="flex min-w-0 items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-sm font-bold text-primary">{adminProfile.avatar ? <img src={adminProfile.avatar} alt="" className="h-full w-full object-cover" /> : adminProfile.name.trim().charAt(0).toUpperCase() || "A"}</span><span className="hidden min-w-0 sm:block"><span className="block max-w-32 truncate text-xs font-semibold">{adminProfile.name}</span><span className="block text-[10px] text-muted-foreground">Prototype account</span></span><ChevronDown className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" /></button></DropdownMenuTrigger><DropdownMenuContent align="end" sideOffset={10} className="w-[min(20rem,calc(100vw-1.5rem))] min-w-0 rounded-2xl border-border/80 bg-card p-2 shadow-card-elevated"><div className="flex min-w-0 items-center gap-3 px-3 py-3"><span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-primary/15 text-base font-bold text-primary">{adminProfile.avatar ? <img src={adminProfile.avatar} alt="" className="h-full w-full object-cover" /> : adminProfile.name.trim().charAt(0).toUpperCase() || "A"}</span><span className="min-w-0"><span className="block truncate text-sm font-semibold">{adminProfile.name}</span><span className="block break-all text-xs text-muted-foreground">admin@purvita.in</span></span></div><DropdownMenuSeparator className="bg-border/80" /><DropdownMenuItem asChild className="min-h-10 cursor-pointer rounded-lg focus:bg-surface-purple focus:text-primary"><Link to="/admin-dashboard/profile"><UserRound className="mr-2 h-4 w-4" />My Profile</Link></DropdownMenuItem><DropdownMenuItem asChild className="min-h-10 cursor-pointer rounded-lg focus:bg-surface-purple focus:text-primary"><Link to="/admin-dashboard/profile/settings"><Pencil className="mr-2 h-4 w-4" />Profile Settings</Link></DropdownMenuItem><DropdownMenuItem asChild className="min-h-10 cursor-pointer rounded-lg focus:bg-surface-purple focus:text-primary"><Link to="/admin-dashboard/profile/change-password"><Settings className="mr-2 h-4 w-4" />Change Password</Link></DropdownMenuItem><DropdownMenuSeparator className="bg-border/80" /><DropdownMenuItem onSelect={logout} className="min-h-10 cursor-pointer rounded-lg text-destructive focus:bg-destructive/10 focus:text-destructive"><LogOut className="mr-2 h-4 w-4" />Logout</DropdownMenuItem></DropdownMenuContent></DropdownMenu></div>
           </div>
         </header>

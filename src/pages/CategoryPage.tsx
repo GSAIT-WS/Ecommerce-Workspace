@@ -54,8 +54,6 @@ const CategoryPage = () => {
         return a.price - b.price;
       case "price-high":
         return b.price - a.price;
-      case "rating":
-        return b.rating - a.rating;
       default:
         return 0;
     }
@@ -130,7 +128,6 @@ const CategoryPage = () => {
                 <SelectItem value="price-low">Price: Low → High</SelectItem>
                 <SelectItem value="price-high">Price: High → Low</SelectItem>
                 <SelectItem value="new">New Arrivals</SelectItem>
-                <SelectItem value="rating">Top Rated</SelectItem>
               </SelectContent>
             </Select>
 

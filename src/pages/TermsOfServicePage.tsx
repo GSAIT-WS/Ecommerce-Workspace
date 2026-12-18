@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const TermsOfServicePage = () => {
   return (
@@ -67,8 +68,9 @@ const TermsOfServicePage = () => {
               <div>
                 <h3 className="mb-2 font-semibold text-foreground">6. Contact</h3>
                 <p>
-                  For questions about these terms, please contact us at admin@purvita.in
+                  For questions about these terms, please contact us at admin@purvita.in or write to us at:
                 </p>
+                <CompanyAddress className="mt-2" nameClassName="text-foreground" />
               </div>
             </div>
           </section>

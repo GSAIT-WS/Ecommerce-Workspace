@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/sonner";
 import emptyCartIllustration from "@/assets/empty-cart-illustration.jpg";
 import { getAmountLeftForFreeShipping } from "@/lib/shipping";
 import { formatProductName } from "@/lib/productName";
+import { isComingSoonProduct } from "@/lib/productSections";
 
 const trustBadges = [
   { icon: Factory, label: "Multigrain" },
@@ -18,6 +19,8 @@ const trustBadges = [
 
 const CartPage = () => {
   const { items, updateQuantity, removeFromCart, getSubtotal, getDeliveryCharge, getSavings, getCartTotal } = useCart();
+  // Jars and combos added before they were marked "coming soon" must be removed before checkout.
+  const hasComingSoonItems = items.some((item) => isComingSoonProduct(item.name));
 
   const subtotal = getSubtotal();
   const shipping = getDeliveryCharge();
@@ -73,6 +76,11 @@ const CartPage = () => {
                       >
                         {formatProductName(item.name)}
                       </Link>
+                      {isComingSoonProduct(item.name) && (
+                        <p className="mt-1 font-body text-xs font-semibold text-destructive">
+                          Coming soon – please remove this item to continue
+                        </p>
+                      )}
                       <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span className="font-body text-lg font-bold text-foreground">
                           ₹{item.price}
@@ -109,8 +117,9 @@ const CartPage = () => {
                           {item.quantity}
                         </span>
                         <button 
-                          className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-muted"
+                          className="flex h-11 w-11 items-center justify-center rounded-full transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label={`Increase quantity of ${formatProductName(item.name)}`}
+                          disabled={isComingSoonProduct(item.name)}
                           onClick={() => {
                             updateQuantity(item.id, item.quantity + 1);
                             toast.success("Quantity updated");
@@ -195,12 +204,21 @@ const CartPage = () => {
 
                 {/* CTA Buttons */}
                 <div className="mt-8 space-y-3">
-                  <Button 
-                    asChild
-                    className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground hover:bg-primary/90"
-                  >
-                    <Link to="/checkout">Proceed to Checkout</Link>
-                  </Button>
+                  {hasComingSoonItems ? (
+                    <Button
+                      disabled
+                      className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground"
+                    >
+                      Remove coming soon items to checkout
+                    </Button>
+                  ) : (
+                    <Button
+                      asChild
+                      className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground hover:bg-primary/90"
+                    >
+                      <Link to="/checkout">Proceed to Checkout</Link>
+                    </Button>
+                  )}
                   <Button
                     asChild
                     variant="outline"
@@ -242,12 +260,21 @@ const CartPage = () => {
       {/* Mobile Sticky CTA (visible only on mobile for empty cart scenario) */}
       {items.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border p-4 lg:hidden">
-          <Button 
-            asChild
-            className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground hover:bg-primary/90"
-          >
-            <Link to="/checkout">Proceed to Checkout</Link>
-          </Button>
+          {hasComingSoonItems ? (
+            <Button
+              disabled
+              className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground"
+            >
+              Remove coming soon items to checkout
+            </Button>
+          ) : (
+            <Button
+              asChild
+              className="w-full rounded-full bg-primary py-6 font-body font-semibold text-primary-foreground hover:bg-primary/90"
+            >
+              <Link to="/checkout">Proceed to Checkout</Link>
+            </Button>
+          )}
         </div>
       )}
 

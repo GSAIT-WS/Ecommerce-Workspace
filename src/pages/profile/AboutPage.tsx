@@ -4,6 +4,7 @@ import { ArrowLeft, Heart, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import CompanyAddress from "@/components/contact/CompanyAddress";
 
 const AboutPage = () => {
   const navigate = useNavigate();
@@ -113,7 +114,10 @@ const AboutPage = () => {
             <h3 className="mb-3 font-semibold">Get in Touch</h3>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>📧 admin@purvita.in</p>
-              <p>📞 1800-XXX-XXXX (Toll Free)</p>
+              <div className="flex gap-2 pt-1">
+                <span aria-hidden>📍</span>
+                <CompanyAddress nameClassName="text-foreground" />
+              </div>
             </div>
           </div>
         </motion.div>

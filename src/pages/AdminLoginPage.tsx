@@ -7,11 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/lib/supabaseClient";
+import {
+  ADMIN_AUTH_KEY,
+  DEV_ADMIN_AUTH_VALUE,
+  isDevAdminCredentials,
+  isDevAdminSession,
+} from "@/lib/adminDemoAuth";
 import { EASE } from "@/lib/motion";
 import logo from "@/assets/logo-trimmed.png";
 import logoCream from "@/assets/logo-cream.png";
-
-const ADMIN_AUTH_KEY = "purvita_admin_authenticated";
 
 const AdminLoginPage = () => {
   usePageTitle("Admin Login");
@@ -20,7 +24,7 @@ const AdminLoginPage = () => {
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(isDevAdminSession);
 
   if (isAuthenticated) return <Navigate to="/admin-dashboard" replace />;
 
@@ -32,6 +36,19 @@ const AdminLoginPage = () => {
     void (async () => {
       setIsAuthenticating(true);
       setError("");
+
+      if (import.meta.env.DEV) {
+        if (isDevAdminCredentials(email, password)) {
+          sessionStorage.setItem(ADMIN_AUTH_KEY, DEV_ADMIN_AUTH_VALUE);
+          setIsAuthenticated(true);
+          setIsAuthenticating(false);
+          navigate("/admin-dashboard", { replace: true });
+        } else {
+          setError("Invalid testing credentials.");
+          setIsAuthenticating(false);
+        }
+        return;
+      }
 
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email,
@@ -224,7 +241,9 @@ const AdminLoginPage = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.72, duration: 0.4, ease: EASE.smooth }}
           >
-            Development testing only. Do not use these credentials in production.
+            {import.meta.env.DEV
+              ? "Local testing sign-in is enabled for development only."
+              : "Sign in with an administrator account configured in Supabase."}
           </motion.p>
 
           <motion.div

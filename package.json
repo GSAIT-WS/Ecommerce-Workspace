@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest",
-    "create-test-user": "node scripts/create-ecommerce-test-user.mjs"
+    "create-test-user": "node scripts/create-ecommerce-test-user.mjs",
+    "create-admin-user": "node scripts/create-ecommerce-test-user.mjs --admin"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

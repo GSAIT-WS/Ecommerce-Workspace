@@ -80,7 +80,7 @@ All address Edge Functions use **`createSupabaseServiceRoleClient().schema("ecom
 
 ## 2.5 Inventory and shipment data
 
-The Edge Functions do not call an external inventory or shipment service. Checkout, cancellation, and payment status changes use the existing ecommerce database RPCs. Order detail can display shipment status already stored in `ecommerce.shipment_status`; this repository does not implement a shipment update or synchronization worker.
+PURVITA is the intended owner of inventory and shipment state; there is no active external inventory service. Current checkout only checks `ecommerce.stock_levels.available_quantity`. It does not atomically reserve or decrement stock. Cancellation and payment failure update order/payment state but do not release inventory in PURVITA's database. Order detail can read legacy rows from `ecommerce.shipment_status`; no PURVITA-owned shipment update flow exists yet. See `docs/BACKEND_INTEGRATION_STATUS.md` for the forward migration plan.
 
 ---
 
@@ -281,7 +281,7 @@ POST /cart-totals
 | Function | Method(s) | Auth | Description |
 |---|---|---|---|
 | `create-online-order` | POST | No | Create order from cart via RPC |
-| `place-order` | POST | JWT / user_id | Place order (validates stock, deducts inventory) |
+| `place-order` | POST | JWT | Place order (checks stock availability; reservation/decrement is not implemented) |
 | `process-order` | POST | No | Compute order totals (stateless) |
 | `list-my-orders` | GET, POST | No | Paginated order list for a user |
 | `get-order-by-id` | GET, POST | No | Full order detail with items & history |
@@ -436,7 +436,7 @@ POST /cancel-order
 { "user_id": "uuid", "order_id": "uuid" }
 ```
 
-Only orders with status `pending` or `confirmed` can be cancelled. Stock is automatically restored.
+Only orders with status `pending` or `confirmed` can be cancelled. The current cancellation path does not release inventory; do not rely on stock being restored.
 
 ---
 
@@ -486,7 +486,7 @@ POST /payment-webhook
 | Outcome | Effect |
 |---|---|
 | `succeeded` | `payment_status → paid`, `order_status → confirmed` |
-| `failed` | `payment_status → failed`, stock restored |
+| `failed` | `payment_status → failed`; current path does not release inventory |
 
 **Response (200):**
 ```json

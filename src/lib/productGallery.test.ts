@@ -54,4 +54,32 @@ describe("buildProductGallery", () => {
     expect(gallery).toHaveLength(1);
     expect(gallery[0].url).toBe(PRODUCT_IMAGE_PLACEHOLDER);
   });
+
+  it("adds extra product photos after the database photos, keeping alt text and crop position", () => {
+    const gallery = buildProductGallery({
+      name: "Jowar Peanut Chikki",
+      primaryImage: "/main.jpg",
+      galleryUrls: ["/db.jpg"],
+      extraImages: [{ url: "/banner.jpg", alt: "Pack with peanuts", position: "80% center" }],
+    });
+
+    expect(gallery.map((g) => g.url)).toEqual(["/main.jpg", "/db.jpg", "/banner.jpg"]);
+    expect(gallery[2]).toMatchObject({
+      view: "product",
+      label: "Product",
+      alt: "Pack with peanuts",
+      position: "80% center",
+      isLabel: false,
+    });
+  });
+
+  it("shows extra pack photos with a view as uncropped label images", () => {
+    const gallery = buildProductGallery({
+      name: "Sesame Peanut Chikki",
+      primaryImage: "/main.jpg",
+      extraImages: [{ url: "/rear.jpg", alt: "Back of pack", view: "back" }],
+    });
+
+    expect(gallery[1]).toMatchObject({ url: "/rear.jpg", view: "back", label: "Back label", isLabel: true });
+  });
 });
