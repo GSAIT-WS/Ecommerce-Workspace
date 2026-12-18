@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabaseClient";
 import {
   ADMIN_AUTH_KEY,
   DEV_ADMIN_AUTH_VALUE,
+  isDevAdminAuthConfigured,
   isDevAdminCredentials,
   isDevAdminSession,
 } from "@/lib/adminDemoAuth";
@@ -37,7 +38,7 @@ const AdminLoginPage = () => {
       setIsAuthenticating(true);
       setError("");
 
-      if (import.meta.env.DEV) {
+      if (isDevAdminAuthConfigured()) {
         if (isDevAdminCredentials(email, password)) {
           sessionStorage.setItem(ADMIN_AUTH_KEY, DEV_ADMIN_AUTH_VALUE);
           setIsAuthenticated(true);
@@ -241,9 +242,9 @@ const AdminLoginPage = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.72, duration: 0.4, ease: EASE.smooth }}
           >
-            {import.meta.env.DEV
-              ? "Local testing sign-in is enabled for development only."
-              : "Sign in with an administrator account configured in Supabase."}
+            {isDevAdminAuthConfigured()
+              ? "Local testing sign-in is available only in development."
+              : "Sign in with an administrator account configured in Supabase. Demo credentials are not enabled."}
           </motion.p>
 
           <motion.div

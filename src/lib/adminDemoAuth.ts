@@ -1,11 +1,19 @@
 export const ADMIN_AUTH_KEY = "purvita_admin_authenticated";
 export const DEV_ADMIN_AUTH_VALUE = "dev-test";
 
-export function isDevAdminCredentials(email: string, password: string): boolean {
+export function isDevAdminAuthConfigured(): boolean {
   return (
     import.meta.env.DEV &&
-    email.trim().toLowerCase() === "admin123@gmail.com" &&
-    password === "admin@123"
+    Boolean(import.meta.env.VITE_DEV_ADMIN_EMAIL?.trim()) &&
+    Boolean(import.meta.env.VITE_DEV_ADMIN_PASSWORD)
+  );
+}
+
+export function isDevAdminCredentials(email: string, password: string): boolean {
+  return (
+    isDevAdminAuthConfigured() &&
+    email.trim().toLowerCase() === import.meta.env.VITE_DEV_ADMIN_EMAIL.trim().toLowerCase() &&
+    password === import.meta.env.VITE_DEV_ADMIN_PASSWORD
   );
 }
 
