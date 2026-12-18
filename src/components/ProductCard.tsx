@@ -73,7 +73,7 @@ const ProductCard = ({ id = "1", name, tag, price, originalPrice, image, badgeLa
           </div>
         )}
 
-        <Badge className="absolute left-3 top-3 rounded-full border border-border/70 bg-card/90 px-2.5 py-1 font-body text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm backdrop-blur-sm">
+        <Badge variant="outline" className="absolute left-3 top-3 rounded-full border border-border/70 bg-card/90 px-2.5 py-1 font-body text-xs font-bold uppercase tracking-[0.12em] text-primary shadow-sm backdrop-blur-sm hover:bg-primary hover:text-primary-foreground">
           {displayBadge}
         </Badge>
 

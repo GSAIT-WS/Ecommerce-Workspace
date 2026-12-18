@@ -335,10 +335,10 @@ const ProductDetailPage = () => {
             <AlertCircle className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
               <p className="font-body font-semibold text-amber-800 dark:text-amber-300">
-                This product is unavailable temporarily
+                Coming Soon
               </p>
               <p className="font-body text-sm text-amber-700 dark:text-amber-400">
-                Our team is working on restocking this item. Check back soon or explore similar products below.
+                This product is not available to order yet. Check back soon or explore similar products below.
               </p>
             </div>
           </motion.div>
@@ -361,7 +361,7 @@ const ProductDetailPage = () => {
                   {!product.isActive && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                       <span className="rounded-full bg-brand-gold px-5 py-2 font-body text-sm font-bold uppercase tracking-widest text-brand-deep shadow-lg">
-                        Temporarily Unavailable
+                        Coming Soon
                       </span>
                     </div>
                   )}
